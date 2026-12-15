@@ -256,7 +256,7 @@ describe('card activity emails', () => {
       expect(emailTo(MEMBER_ID).subject).to.equal(`User ${ACTOR_ID} vous a assigné « Card »`);
       expect(emailTo(MEMBER_ID).html).to.include('Voir la carte');
       expect(emailTo(MEMBER_ID).html).to.include(
-        'Vous recevez cet e-mail car une carte vous a été assignée dans Projets.',
+        'Vous recevez cet e-mail car une carte vous a été assignée dans Projects.',
       );
     });
 
