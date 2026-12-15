@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation, Trans } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -18,6 +18,9 @@ import UserSettingsModalContainer from '../../containers/UserSettingsModalContai
 import ProjectAddModalContainer from '../../containers/ProjectAddModalContainer';
 import ProjectSettingsModalContainer from '../../containers/ProjectSettingsModalContainer';
 
+// Read once at load: the login page sets its own title, so reading it while rendering would capture that one as the default.
+const defaultTitle = document.title;
+
 const Core = React.memo(
   ({
     theme,
@@ -31,7 +34,6 @@ const Core = React.memo(
     const { t, i18n } = useTranslation();
     const { colorScheme } = useTheme();
 
-    const defaultTitle = useRef(document.title);
     const [leftPanelOpen, setLeftPanelOpen] = useState(false);
 
     const { headerLogo, feedbackItems, feedbackWidget } = useMemo(() => {
@@ -62,7 +64,7 @@ const Core = React.memo(
           title += ` | ${currentBoard.name}`;
         }
       } else {
-        title = defaultTitle.current;
+        title = defaultTitle;
       }
 
       document.title = title;

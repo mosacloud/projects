@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 
 import selectors from '../selectors';
 import entryActions from '../entry-actions';
-import Login from '../components/Login';
+import Login from '../components/MosaLoginPage';
 
 const mapStateToProps = (state) => {
   const oidcConfig = selectors.selectOidcConfig(state);
