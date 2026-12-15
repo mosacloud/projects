@@ -11,6 +11,7 @@ import {
   getAccessToken,
   removeIdToken,
 } from '../../../utils/access-token-storage';
+import { suppressSilentLogin } from '../../../utils/silent-login';
 
 export function* initializeCore() {
   const currentConfig = yield select(selectors.selectConfig); // TODO: add boolean selector?
@@ -103,6 +104,7 @@ export function* logout(invalidateAccessToken = true) {
   yield call(removeIdToken);
 
   if (invalidateAccessToken) {
+    yield call(suppressSilentLogin);
     yield put(actions.logout.invalidateAccessToken());
 
     try {
