@@ -15,9 +15,19 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 let container;
 let root;
 
-const renderPage = async ({ error, onAuthenticateUsingOidc = () => {} } = {}) => {
+const renderPage = async ({
+  error,
+  isSubmittingUsingOidc,
+  onAuthenticateUsingOidc = () => {},
+} = {}) => {
   await act(async () => {
-    root.render(<MosaLoginPage error={error} onAuthenticateUsingOidc={onAuthenticateUsingOidc} />);
+    root.render(
+      <MosaLoginPage
+        error={error}
+        isSubmittingUsingOidc={isSubmittingUsingOidc}
+        onAuthenticateUsingOidc={onAuthenticateUsingOidc}
+      />,
+    );
   });
 };
 
@@ -55,6 +65,20 @@ describe('MosaLoginPage', () => {
     await act(async () => findSignInButton().click());
 
     expect(onAuthenticateUsingOidc).toHaveBeenCalledTimes(1);
+  });
+
+  test('blocks a second sign in while the OIDC response is being exchanged', async () => {
+    const onAuthenticateUsingOidc = jest.fn();
+
+    await renderPage({ isSubmittingUsingOidc: true, onAuthenticateUsingOidc });
+
+    const button = findSignInButton();
+
+    await act(async () => button.click());
+
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(onAuthenticateUsingOidc).not.toHaveBeenCalled();
   });
 
   test('shows no error message by default', async () => {

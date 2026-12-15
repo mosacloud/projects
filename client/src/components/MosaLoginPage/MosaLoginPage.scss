@@ -411,9 +411,14 @@ $app-gradient-end: #0064c8;
     box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
     font-family: var(--font-body);
 
-    &:hover {
+    &:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);
+    }
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.7;
     }
 
     svg {
