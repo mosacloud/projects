@@ -121,8 +121,14 @@ function LanguageSelector() {
   );
 }
 
-const MosaLoginPage = React.memo(({ error, isSubmittingUsingOidc, onAuthenticateUsingOidc }) => {
+const MosaLoginPage = React.memo((props) => {
+  const { error, isSubmittingUsingOidc, onAuthenticateUsingOidc, onMessageDismiss } = props;
   const { t } = useTranslation();
+
+  const handleSignInClick = () => {
+    onMessageDismiss();
+    onAuthenticateUsingOidc();
+  };
 
   const errorKey = getLoginErrorKey(error);
 
@@ -204,7 +210,7 @@ const MosaLoginPage = React.memo(({ error, isSubmittingUsingOidc, onAuthenticate
           <div className="mosa-login__actions">
             <button
               className="mosa-login__primary-button"
-              onClick={onAuthenticateUsingOidc}
+              onClick={handleSignInClick}
               type="button"
               disabled={isSubmittingUsingOidc}
               aria-busy={isSubmittingUsingOidc}
@@ -236,6 +242,7 @@ MosaLoginPage.propTypes = {
   error: PropTypes.object,
   isSubmittingUsingOidc: PropTypes.bool,
   onAuthenticateUsingOidc: PropTypes.func.isRequired,
+  onMessageDismiss: PropTypes.func.isRequired,
 };
 
 MosaLoginPage.defaultProps = {

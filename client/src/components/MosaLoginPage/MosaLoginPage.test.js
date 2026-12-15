@@ -19,6 +19,7 @@ const renderPage = async ({
   error,
   isSubmittingUsingOidc,
   onAuthenticateUsingOidc = () => {},
+  onMessageDismiss = () => {},
 } = {}) => {
   await act(async () => {
     root.render(
@@ -26,6 +27,7 @@ const renderPage = async ({
         error={error}
         isSubmittingUsingOidc={isSubmittingUsingOidc}
         onAuthenticateUsingOidc={onAuthenticateUsingOidc}
+        onMessageDismiss={onMessageDismiss}
       />,
     );
   });
@@ -110,6 +112,20 @@ describe('MosaLoginPage', () => {
     expect(container.querySelector('[role="alert"]').textContent).toMatch(
       /already used by another account/i,
     );
+  });
+
+  test('clears the previous error before starting a new sign in', async () => {
+    const calls = [];
+
+    await renderPage({
+      error: new Error('Invalid OIDC response: no code parameter'),
+      onAuthenticateUsingOidc: () => calls.push('sign-in'),
+      onMessageDismiss: () => calls.push('dismiss'),
+    });
+
+    await act(async () => findSignInButton().click());
+
+    expect(calls).toEqual(['dismiss', 'sign-in']);
   });
 
   test('sets the page title while mounted and restores the previous one afterwards', async () => {
