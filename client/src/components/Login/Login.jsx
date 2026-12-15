@@ -120,9 +120,7 @@ const Login = React.memo(({ theme, onAuthenticateUsingOidc }) => {
                   (``govBranding``) rather than compiled in: only a deployment
                   actually entitled to the mark should ship it, and the switch
                   has to work at runtime on a single image. */}
-              {theme.govBranding && (
-                <img src="/logo-gouv.svg" alt="" className={styles.logoGouv} />
-              )}
+              {theme.govBranding && <img src="/logo-gouv.svg" alt="" className={styles.logoGouv} />}
               <div className={styles.logoWrapper}>
                 {localeTheme.header?.logo ? (
                   <img
