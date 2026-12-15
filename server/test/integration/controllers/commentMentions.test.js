@@ -290,10 +290,10 @@ describe('comment mentions', () => {
       await waitForEmails(2);
 
       expect(emailTo(MEMBER_ID).html).to.include(
-        'Vous recevez cet e-mail car vous avez été mentionné(e) dans Projets.',
+        'Vous recevez cet e-mail car vous avez été mentionné(e) dans Projects.',
       );
       expect(emailTo(SUBSCRIBER_ID).html).to.include(
-        'Vous recevez cet e-mail car vous suivez cette carte dans Projets.',
+        'Vous recevez cet e-mail car vous suivez cette carte dans Projects.',
       );
       expect(emailTo(MEMBER_ID).html).to.include('/?modal=user-settings');
       expect(emailTo(MEMBER_ID).html).to.include('Gérer mes notifications par e-mail');

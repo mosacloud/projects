@@ -87,7 +87,7 @@ module.exports = function override(config, env) {
     if (plugin.constructor.name === 'InterpolateHtmlPlugin') {
       const newPlugin = plugin;
       newPlugin.replacements.THEME_PREFIX = process.env.THEME_PREFIX || '';
-      newPlugin.replacements.SERVICE_NAME = process.env.SERVICE_NAME || 'Projets';
+      newPlugin.replacements.SERVICE_NAME = process.env.SERVICE_NAME || 'Projects';
 
       return newPlugin;
     }

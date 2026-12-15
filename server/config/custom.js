@@ -134,7 +134,7 @@ module.exports.custom = {
   baseUrlPath: parsedBasedUrl.pathname,
   baseUrlSecure: parsedBasedUrl.protocol === 'https:',
 
-  serviceName: process.env.SERVICE_NAME || 'Projets',
+  serviceName: process.env.SERVICE_NAME || 'Projects',
 
   tokenExpiresIn: parseInt(process.env.TOKEN_EXPIRES_IN, 10) || 365,
 
