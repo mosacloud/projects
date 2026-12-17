@@ -14,6 +14,7 @@ const mapStateToProps = (state) => {
     currentUser,
     notifications,
     gaufre: config.theme?.gaufre,
+    supportedLanguages: config.supportedLanguages,
     appUrls: config.appUrls,
   };
 };
@@ -22,6 +23,7 @@ const mapDispatchToProps = (dispatch) =>
   bindActionCreators(
     {
       onNotificationMarkAsRead: entryActions.deleteNotification,
+      onLanguageUpdate: entryActions.updateCurrentUserLanguage,
       onSettingsClick: entryActions.openUserSettingsModal,
       onLogin: entryActions.authenticateUsingOidc,
       onLogout: entryActions.logout,
