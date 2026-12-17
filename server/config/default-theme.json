@@ -65,48 +65,10 @@
   },
   "feedback": {
     "default": {
-      "items": [
-        {
-          "type": "survey",
-          "title": "Give quick feedback",
-          "description": "30 seconds to tell us what you think or report a bug",
-          "href": "#"
-        },
-        {
-          "type": "chat",
-          "title": "Write on Tchap",
-          "description": "Direct exchange with our team",
-          "href": "#"
-        },
-        {
-          "type": "video",
-          "title": "Talk on video",
-          "description": "20 minutes for an in-depth discussion",
-          "href": "#"
-        }
-      ]
+      "items": []
     },
     "fr": {
-      "items": [
-        {
-          "type": "survey",
-          "title": "Donner un avis rapide",
-          "description": "30 secondes pour nous dire ce que vous pensez ou signaler un bug",
-          "href": "#"
-        },
-        {
-          "type": "chat",
-          "title": "Écrire sur Tchap",
-          "description": "Échange direct avec notre équipe",
-          "href": "#"
-        },
-        {
-          "type": "video",
-          "title": "Parler en visio",
-          "description": "20 minutes pour aller en profondeur",
-          "href": "#"
-        }
-      ]
+      "items": []
     }
   }
 }
