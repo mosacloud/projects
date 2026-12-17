@@ -162,12 +162,7 @@ describe('MosaLoginPage', () => {
       expect(toggle.getAttribute('aria-controls')).toBe(
         container.querySelector('.mosa-login__lang-dropdown').id,
       );
-      expect(findLanguageOptions().map((option) => option.textContent)).toEqual([
-        'EN',
-        'NL',
-        'FR',
-        'DE',
-      ]);
+      expect(findLanguageOptions().map((option) => option.textContent)).toEqual(['EN', 'NL', 'FR']);
 
       await act(async () => toggle.click());
 
@@ -223,15 +218,9 @@ describe('MosaLoginPage', () => {
 
       const options = findLanguageOptions();
 
-      expect(options.map((option) => option.getAttribute('lang'))).toEqual([
-        'en',
-        'nl',
-        'fr',
-        'de',
-      ]);
+      expect(options.map((option) => option.getAttribute('lang'))).toEqual(['en', 'nl', 'fr']);
       expect(options.map((option) => option.getAttribute('aria-current'))).toEqual([
         'true',
-        null,
         null,
         null,
       ]);

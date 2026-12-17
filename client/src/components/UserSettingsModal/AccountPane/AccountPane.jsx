@@ -5,8 +5,7 @@ import { Input, Select } from '@gouvfr-lasuite/cunningham-react';
 import { HorizontalSeparator } from '@gouvfr-lasuite/ui-kit';
 
 import { useTheme } from '../../../hooks/use-theme';
-import { resolveLanguage } from '../../../i18n';
-import locales from '../../../locales';
+import { getClosestLanguage, getEnabledLocales } from '../../../i18n';
 import NotificationsSection from '../NotificationsSection';
 
 import styles from './AccountPane.module.scss';
@@ -28,16 +27,18 @@ const AccountPane = React.memo(
     onUpdate,
     onLanguageUpdate,
   }) => {
-    const [t] = useTranslation();
+    const [t, i18n] = useTranslation();
     const { theme, setTheme, disableDarkMode } = useTheme();
 
-    const enabledLanguages = supportedLanguages
-      ? supportedLanguages.map(resolveLanguage)
-      : undefined;
+    const filteredLocales = getEnabledLocales(supportedLanguages);
 
-    const filteredLocales = enabledLanguages
-      ? locales.filter((locale) => enabledLanguages.includes(locale.language))
-      : locales;
+    // A saved language that is no longer offered (e.g. de-DE) is not "detect automatically": show
+    // the language that is actually in use.
+    const offeredLanguages = filteredLocales.map((locale) => locale.language);
+    const selectedLanguage =
+      getClosestLanguage(offeredLanguages, language || defaultLanguage) ||
+      (language && getClosestLanguage(offeredLanguages, i18n.resolvedLanguage)) ||
+      'auto';
 
     const handleLanguageChange = useCallback(
       (localeValue) => {
@@ -116,7 +117,7 @@ const AccountPane = React.memo(
                 label: locale.name,
               })),
             ]}
-            defaultValue={resolveLanguage(language || defaultLanguage) || 'auto'}
+            defaultValue={selectedLanguage}
             clearable={false}
             onChange={(event) => {
               handleLanguageChange(event.target.value);

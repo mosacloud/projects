@@ -5,7 +5,8 @@ import formatDate from 'date-fns/format';
 import parseDate from 'date-fns/parse';
 import { registerLocale, setDefaultLocale } from 'react-datepicker';
 
-import { embeddedLocales, languages } from './locales';
+import MOSA_LANGUAGES from './constants/MosaLanguages';
+import locales, { embeddedLocales, languages } from './locales';
 
 i18n.dateFns = {
   locales: {},
@@ -62,7 +63,7 @@ i18n
   .init({
     resources: embeddedLocales,
     fallbackLng: 'en-US',
-    supportedLngs: languages,
+    supportedLngs: MOSA_LANGUAGES.map(({ value }) => value),
     load: 'currentOnly',
     interpolation: {
       escapeValue: false,
@@ -106,6 +107,44 @@ export const resolveLanguage = (language) => {
   // Only map unambiguous codes: "nl" -> "nl-NL", while "en" is left untouched
   // because it could be either "en-GB" or "en-US".
   return matches.length === 1 ? matches[0] : code;
+};
+
+// The language in `available` that best matches `language`: the same language first, then the
+// same language with another region ("en-GB" -> "en-US", a bare "en" -> "en-US"). Undefined when
+// there is none, e.g. "de-DE" when only en/nl/fr are offered.
+export const getClosestLanguage = (available, language) => {
+  const resolved = resolveLanguage(language);
+
+  if (!resolved) {
+    return undefined;
+  }
+
+  const lowerCased = resolved.toLowerCase();
+  const exactMatch = available.find((code) => code.toLowerCase() === lowerCased);
+
+  if (exactMatch) {
+    return exactMatch;
+  }
+
+  const languagePart = lowerCased.split('-')[0];
+
+  return available.find((code) => code.split('-')[0].toLowerCase() === languagePart);
+};
+
+// The locales a user may pick: the Mosa languages, limited to `supportedLanguages` (server
+// config) when that is set.
+export const getEnabledLocales = (supportedLanguages) => {
+  const mosaLocales = locales.filter((locale) =>
+    MOSA_LANGUAGES.some(({ value }) => value === locale.language),
+  );
+
+  if (!supportedLanguages) {
+    return mosaLocales;
+  }
+
+  const enabledLanguages = supportedLanguages.map(resolveLanguage);
+
+  return mosaLocales.filter((locale) => enabledLanguages.includes(locale.language));
 };
 
 i18n.loadCoreLocale = async (language = i18n.resolvedLanguage) => {
