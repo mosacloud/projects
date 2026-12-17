@@ -13,6 +13,7 @@ const sails = require('sails');
 const z = require('zod');
 
 const defaultTheme = require('./default-theme.json');
+const { parseAppUrls } = require('../utils/app-urls');
 
 const parsedBasedUrl = new URL(process.env.BASE_URL || 'http://localhost:3000');
 
@@ -158,6 +159,11 @@ module.exports.custom = {
 
   showDetailedAuthErrors: process.env.SHOW_DETAILED_AUTH_ERRORS === 'true',
   allowAllToCreateProjects: process.env.ALLOW_ALL_TO_CREATE_PROJECTS === 'true',
+
+  appUrls: parseAppUrls(process.env, (envKey) =>
+    // eslint-disable-next-line no-console
+    console.warn(`${envKey} is ignored: it is not a valid http(s) URL`),
+  ),
 
   // When set, enables org mode: users are auto-assigned as manager of the project matching
   // the value of this OIDC claim (e.g. 'siret'). When not set, free mode is used: users

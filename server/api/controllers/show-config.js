@@ -45,6 +45,7 @@ module.exports = {
       item: {
         oidc,
         allowAllToCreateProjects: sails.config.custom.allowAllToCreateProjects,
+        appUrls: sails.config.custom.appUrls,
         isOrgMode: !!sails.config.custom.organizationIdClaim,
         templateBoards: sails.config.custom.templateBoards,
         theme: sails.config.custom.theme,
