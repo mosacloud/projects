@@ -160,7 +160,9 @@ const AppSwitcher = React.memo(({ appUrls = {} }) => {
             </div>
           </div>
           <div className={styles.divider} />
-          <span className={styles.sectionLabel}>{t('mosa.app_switcher.jump_to')}</span>
+          <span className={`${styles.sectionLabel} ${styles.jumpLabel}`}>
+            {t('mosa.app_switcher.jump_to')}
+          </span>
           <div className={styles.grid}>
             {jumpTo.map((id) => (
               <a key={id} href={appUrls[id]} className={styles.app} onClick={handleLinkClick}>

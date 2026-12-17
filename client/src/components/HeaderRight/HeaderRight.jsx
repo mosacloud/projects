@@ -38,8 +38,6 @@ const HeaderRight = React.memo(
       <>
         {currentUser ? (
           <>
-            {!isGovTheme && <AppSwitcher appUrls={appUrls} />}
-
             <NotificationsPopover
               items={notifications}
               onMarkAsRead={onNotificationMarkAsRead}
@@ -59,6 +57,8 @@ const HeaderRight = React.memo(
                 className={styles.notificationButton}
               />
             </NotificationsPopover>
+
+            {!isGovTheme && <AppSwitcher appUrls={appUrls} />}
 
             <DropdownMenu
               options={[

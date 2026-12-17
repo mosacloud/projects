@@ -47,7 +47,6 @@ $mosa-ease: cubic-bezier(0.4, 0, 0.2, 1);
     top: calc(100% + 8px);
     right: 0;
     width: 312px;
-    box-sizing: border-box;
     padding: 14px;
     background:
       linear-gradient(
@@ -116,8 +115,9 @@ $mosa-ease: cubic-bezier(0.4, 0, 0.2, 1);
     background: var(--sw-border);
   }
 
-  .sectionLabel + .grid {
-    margin-top: 8px;
+  .jumpLabel {
+    margin-bottom: 8px;
+    padding: 0 4px;
   }
 
   .grid {
