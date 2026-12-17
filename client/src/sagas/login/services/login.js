@@ -17,20 +17,20 @@ import Paths from '../../../constants/Paths';
 
 const redirectToOidc = (oidcConfig, { isSilent = false } = {}) => {
   const state = nanoid();
-  window.localStorage.setItem('oidc-state', state);
+  window.sessionStorage.setItem('oidc-state', state);
 
   const nonce = nanoid();
-  window.localStorage.setItem('oidc-nonce', nonce);
+  window.sessionStorage.setItem('oidc-nonce', nonce);
 
   let redirectUrl = `${oidcConfig.authorizationUrl}`;
   redirectUrl += `&state=${encodeURIComponent(state)}`;
   redirectUrl += `&nonce=${encodeURIComponent(nonce)}`;
 
   if (isSilent) {
-    window.localStorage.setItem('oidc-silent', 'true');
+    window.sessionStorage.setItem('oidc-silent', 'true');
     redirectUrl += '&prompt=none';
   } else {
-    window.localStorage.removeItem('oidc-silent');
+    window.sessionStorage.removeItem('oidc-silent');
   }
 
   window.location.href = redirectUrl;
@@ -88,14 +88,14 @@ export function* authenticateUsingOidc() {
 export function* authenticateUsingOidcCallback() {
   const params = new URLSearchParams(window.location.hash.substring(1) || window.location.search);
 
-  const state = window.localStorage.getItem('oidc-state');
-  window.localStorage.removeItem('oidc-state');
+  const state = window.sessionStorage.getItem('oidc-state');
+  window.sessionStorage.removeItem('oidc-state');
 
-  const nonce = window.localStorage.getItem('oidc-nonce');
-  window.localStorage.removeItem('oidc-nonce');
+  const nonce = window.sessionStorage.getItem('oidc-nonce');
+  window.sessionStorage.removeItem('oidc-nonce');
 
-  const isSilent = window.localStorage.getItem('oidc-silent') === 'true';
-  window.localStorage.removeItem('oidc-silent');
+  const isSilent = window.sessionStorage.getItem('oidc-silent') === 'true';
+  window.sessionStorage.removeItem('oidc-silent');
 
   yield put(replace(Paths.LOGIN));
 
