@@ -7,7 +7,34 @@ import actions from '../../../actions';
 import api from '../../../api';
 import i18n, { resolveLanguage } from '../../../i18n';
 import { setAccessToken, setIdToken } from '../../../utils/access-token-storage';
+import matchPaths from '../../../utils/match-paths';
+import {
+  allowSilentLogin,
+  claimSilentLoginAttempt,
+  isSilentLoginSuppressed,
+} from '../../../utils/silent-login';
 import Paths from '../../../constants/Paths';
+
+const redirectToOidc = (oidcConfig, { isSilent = false } = {}) => {
+  const state = nanoid();
+  window.sessionStorage.setItem('oidc-state', state);
+
+  const nonce = nanoid();
+  window.sessionStorage.setItem('oidc-nonce', nonce);
+
+  let redirectUrl = `${oidcConfig.authorizationUrl}`;
+  redirectUrl += `&state=${encodeURIComponent(state)}`;
+  redirectUrl += `&nonce=${encodeURIComponent(nonce)}`;
+
+  if (isSilent) {
+    window.sessionStorage.setItem('oidc-silent', 'true');
+    redirectUrl += '&prompt=none';
+  } else {
+    window.sessionStorage.removeItem('oidc-silent');
+  }
+
+  window.location.href = redirectUrl;
+};
 
 export function* initializeLogin() {
   const { item: config } = yield call(api.getConfig); // TODO: handle error
@@ -19,6 +46,21 @@ export function* initializeLogin() {
   yield call(i18n.loadCoreLocale);
 
   yield put(actions.initializeLogin(config));
+
+  // initializeLogin also runs on the callback page, which must not start a new redirect.
+  if (
+    config &&
+    config.oidc &&
+    config.oidc.isSilentLoginEnabled &&
+    !matchPaths(window.location.pathname, [Paths.OIDC_CALLBACK]) &&
+    claimSilentLoginAttempt()
+  ) {
+    try {
+      yield call(redirectToOidc, config.oidc, { isSilent: true });
+    } catch {
+      // storage broke after the cooldown was claimed: stay on the login page, which still works
+    }
+  }
 }
 
 export function* authenticate(data) {
@@ -33,37 +75,43 @@ export function* authenticate(data) {
   }
 
   yield call(setAccessToken, accessToken);
+  yield call(allowSilentLogin);
   yield put(actions.authenticate.success(accessToken));
 }
 
 export function* authenticateUsingOidc() {
   const oidcConfig = yield select(selectors.selectOidcConfig);
 
-  const state = nanoid();
-  window.localStorage.setItem('oidc-state', state);
-
-  const nonce = nanoid();
-  window.localStorage.setItem('oidc-nonce', nonce);
-
-  let redirectUrl = `${oidcConfig.authorizationUrl}`;
-  redirectUrl += `&state=${encodeURIComponent(state)}`;
-  redirectUrl += `&nonce=${encodeURIComponent(nonce)}`;
-
-  window.location.href = redirectUrl;
+  yield call(redirectToOidc, oidcConfig);
 }
 
 export function* authenticateUsingOidcCallback() {
   const params = new URLSearchParams(window.location.hash.substring(1) || window.location.search);
 
-  const state = window.localStorage.getItem('oidc-state');
-  window.localStorage.removeItem('oidc-state');
+  const state = window.sessionStorage.getItem('oidc-state');
+  window.sessionStorage.removeItem('oidc-state');
 
-  const nonce = window.localStorage.getItem('oidc-nonce');
-  window.localStorage.removeItem('oidc-nonce');
+  const nonce = window.sessionStorage.getItem('oidc-nonce');
+  window.sessionStorage.removeItem('oidc-nonce');
+
+  const isSilent = window.sessionStorage.getItem('oidc-silent') === 'true';
+  window.sessionStorage.removeItem('oidc-silent');
 
   yield put(replace(Paths.LOGIN));
 
+  // A logout in another tab happened while this silent attempt was away.
+  if (isSilentLoginSuppressed() && isSilent) {
+    yield put(actions.authenticateUsingOidc.silentFailure());
+    return;
+  }
+
   if (params.get('error') !== null) {
+    // Like the other apps, any failure of a silent attempt just leaves the user on the login page.
+    if (isSilent && state !== null && params.get('state') === state) {
+      yield put(actions.authenticateUsingOidc.silentFailure());
+      return;
+    }
+
     yield put(
       actions.authenticateUsingOidc.failure(
         new Error(
@@ -116,6 +164,7 @@ export function* authenticateUsingOidcCallback() {
 
   yield call(setAccessToken, accessToken);
   yield call(setIdToken, idToken);
+  yield call(allowSilentLogin);
   yield put(actions.authenticateUsingOidc.success(accessToken));
 }
 

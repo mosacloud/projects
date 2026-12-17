@@ -5,7 +5,7 @@ import watchers from './watchers';
 import services from './services';
 import selectors from '../../selectors';
 import { socket } from '../../api';
-import { getIdToken } from '../../utils/access-token-storage';
+import { getIdToken, removeIdToken } from '../../utils/access-token-storage';
 import ActionTypes from '../../constants/ActionTypes';
 import Paths from '../../constants/Paths';
 
@@ -19,8 +19,11 @@ export default function* coreSaga() {
 
   const oidcConfig = yield select(selectors.selectOidcConfig);
 
+  // Read here and not in services.logout: the provider needs it as id_token_hint to end its session.
+  const idToken = yield call(getIdToken);
+  yield call(removeIdToken);
+
   if (oidcConfig && oidcConfig.endSessionUrl) {
-    const idToken = yield call(getIdToken);
     const state = nanoid();
 
     let logoutUrl = oidcConfig.endSessionUrl;

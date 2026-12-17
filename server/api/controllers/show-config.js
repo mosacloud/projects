@@ -30,14 +30,25 @@ module.exports = {
         authorizationUrlParams.response_mode = sails.config.custom.oidcResponseMode;
       }
 
+      const endSessionUrl = oidcClient.issuer.end_session_endpoint
+        ? oidcClient.endSessionUrl({
+            post_logout_redirect_uri: sails.config.custom.oidcPostLogoutRedirectUri,
+          })
+        : null;
+
+      if (sails.config.custom.frontendSilentLoginEnabled && !endSessionUrl) {
+        sails.log.warn(
+          'FRONTEND_SILENT_LOGIN_ENABLED is ignored: the OIDC provider has no end-session endpoint',
+        );
+      }
+
       oidc = {
+        endSessionUrl,
         authorizationUrl: oidcClient.authorizationUrl(authorizationUrlParams),
-        endSessionUrl: oidcClient.issuer.end_session_endpoint
-          ? oidcClient.endSessionUrl({
-              post_logout_redirect_uri: sails.config.custom.oidcPostLogoutRedirectUri,
-            })
-          : null,
         isEnforced: sails.config.custom.oidcEnforced,
+        // Without an end-session endpoint, logging out leaves the SSO session alive
+        // and silent login would sign the user straight back in.
+        isSilentLoginEnabled: sails.config.custom.frontendSilentLoginEnabled && !!endSessionUrl,
       };
     }
 

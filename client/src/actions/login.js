@@ -47,6 +47,11 @@ authenticateUsingOidc.failure = (error) => ({
   },
 });
 
+authenticateUsingOidc.silentFailure = () => ({
+  type: ActionTypes.USING_OIDC_AUTHENTICATE__SILENT_FAILURE,
+  payload: {},
+});
+
 const clearAuthenticateError = () => ({
   type: ActionTypes.AUTHENTICATE_ERROR_CLEAR,
   payload: {},

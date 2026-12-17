@@ -49,6 +49,11 @@ export default (state = initialState, { type, payload }) => {
         isSubmittingUsingOidc: false,
         error: payload.error,
       };
+    case ActionTypes.USING_OIDC_AUTHENTICATE__SILENT_FAILURE:
+      return {
+        ...state,
+        isSubmittingUsingOidc: false,
+      };
     case ActionTypes.AUTHENTICATE_ERROR_CLEAR:
       return {
         ...state,
