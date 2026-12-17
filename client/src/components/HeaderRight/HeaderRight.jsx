@@ -5,6 +5,8 @@ import { Button } from '@gouvfr-lasuite/cunningham-react';
 import { DropdownMenu, Icon, LaGaufreV2 } from '@gouvfr-lasuite/ui-kit';
 import { LagaufreButton } from '../../ui/LaGaufreButton/LaGaufreButton.tsx';
 
+import AppSwitcher from '../AppSwitcher';
+
 import NotificationsStep from '../../steps/NotificationsStep';
 import usePopup from '../../lib/popup/use-popup';
 
@@ -21,6 +23,7 @@ const HeaderRight = React.memo(
     currentUser,
     notifications,
     gaufre,
+    appUrls,
     onNotificationMarkAsRead,
     onSettingsClick,
     onLogin,
@@ -35,6 +38,8 @@ const HeaderRight = React.memo(
       <>
         {currentUser ? (
           <>
+            {!isGovTheme && <AppSwitcher appUrls={appUrls} />}
+
             <NotificationsPopover
               items={notifications}
               onMarkAsRead={onNotificationMarkAsRead}
@@ -114,6 +119,7 @@ const HeaderRight = React.memo(
 HeaderRight.propTypes = {
   currentUser: PropTypes.object.isRequired, // eslint-disable-line react/forbid-prop-types
   notifications: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
+  appUrls: PropTypes.objectOf(PropTypes.string),
   gaufre: PropTypes.shape({
     variant: PropTypes.oneOf(['dinum', 'anct']).isRequired,
     apiUrl: PropTypes.string.isRequired,
@@ -127,6 +133,7 @@ HeaderRight.propTypes = {
 
 HeaderRight.defaultProps = {
   gaufre: undefined,
+  appUrls: undefined,
 };
 
 export default HeaderRight;
