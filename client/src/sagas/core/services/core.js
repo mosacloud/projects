@@ -6,11 +6,7 @@ import selectors from '../../../selectors';
 import actions from '../../../actions';
 import api from '../../../api';
 import i18n, { resolveLanguage } from '../../../i18n';
-import {
-  removeAccessToken,
-  getAccessToken,
-  removeIdToken,
-} from '../../../utils/access-token-storage';
+import { removeAccessToken, getAccessToken } from '../../../utils/access-token-storage';
 import { suppressSilentLogin } from '../../../utils/silent-login';
 
 export function* initializeCore() {
@@ -101,7 +97,6 @@ export function* changeCoreLanguage(language) {
 
 export function* logout(invalidateAccessToken = true) {
   yield call(removeAccessToken);
-  yield call(removeIdToken);
 
   if (invalidateAccessToken) {
     yield call(suppressSilentLogin);
