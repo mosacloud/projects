@@ -21,11 +21,19 @@ export const allowSilentLogin = () => {
   }
 };
 
+export const isSilentLoginSuppressed = () => {
+  try {
+    return window.localStorage.getItem(SILENT_LOGIN_SUPPRESSED_KEY) !== null;
+  } catch {
+    return true;
+  }
+};
+
 // Records the attempt *before* the redirect, so a failing attempt can never loop. Refuses when
 // the cooldown can't be stored: redirecting without one would be unbounded.
 export const claimSilentLoginAttempt = () => {
   try {
-    if (window.localStorage.getItem(SILENT_LOGIN_SUPPRESSED_KEY) !== null) {
+    if (isSilentLoginSuppressed()) {
       return false;
     }
 
@@ -45,4 +53,9 @@ export const claimSilentLoginAttempt = () => {
   }
 };
 
-export default { claimSilentLoginAttempt, suppressSilentLogin, allowSilentLogin };
+export default {
+  claimSilentLoginAttempt,
+  isSilentLoginSuppressed,
+  suppressSilentLogin,
+  allowSilentLogin,
+};

@@ -315,6 +315,18 @@ describe('silent login', () => {
       expect(window.localStorage.getItem('oidc-silent')).toBeNull();
     });
 
+    test('does not sign in a silent response that arrives after the user logged out in another tab', async () => {
+      window.localStorage.setItem('silent-login-suppressed', 'true');
+      callbackWith('code=abc&state=state-1', { isSilent: true });
+
+      const actions = await run(authenticateUsingOidcCallback);
+
+      expect(types(actions)).toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SILENT_FAILURE);
+      expect(types(actions)).not.toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SUCCESS);
+      expect(api.exchangeForAccessTokenUsingOidc).not.toHaveBeenCalled();
+      expect(window.localStorage.getItem('silent-login-suppressed')).toBe('true');
+    });
+
     test('rejects a silent response whose state does not match, even with a code', async () => {
       callbackWith('code=abc&state=other-state', { isSilent: true });
 

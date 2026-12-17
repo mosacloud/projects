@@ -8,7 +8,11 @@ import api from '../../../api';
 import i18n, { resolveLanguage } from '../../../i18n';
 import { setAccessToken, setIdToken } from '../../../utils/access-token-storage';
 import matchPaths from '../../../utils/match-paths';
-import { allowSilentLogin, claimSilentLoginAttempt } from '../../../utils/silent-login';
+import {
+  allowSilentLogin,
+  claimSilentLoginAttempt,
+  isSilentLoginSuppressed,
+} from '../../../utils/silent-login';
 import Paths from '../../../constants/Paths';
 
 const redirectToOidc = (oidcConfig, { isSilent = false } = {}) => {
@@ -94,6 +98,12 @@ export function* authenticateUsingOidcCallback() {
   window.localStorage.removeItem('oidc-silent');
 
   yield put(replace(Paths.LOGIN));
+
+  // A logout in another tab happened while this silent attempt was away.
+  if (isSilentLoginSuppressed() && isSilent) {
+    yield put(actions.authenticateUsingOidc.silentFailure());
+    return;
+  }
 
   if (params.get('error') !== null) {
     // Like the other apps, any failure of a silent attempt just leaves the user on the login page.
