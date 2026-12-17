@@ -2,29 +2,29 @@ $themes: (
   'default': (
     'globals': (
       'colors': (
-        'logo-1-light': #4844AD,
-        'logo-2-light': #4844AD,
-        'logo-1-dark': #BEC5F0,
-        'logo-2-dark': #BEC5F0,
-        'brand-050': #EEF1FA,
-        'brand-100': #DDE2F5,
-        'brand-150': #CED3F1,
-        'brand-200': #BEC5F0,
-        'brand-250': #AFB5F1,
-        'brand-300': #A0A5F6,
-        'brand-350': #8F94FD,
-        'brand-400': #8184FC,
-        'brand-450': #7576EE,
-        'brand-500': #6969DF,
-        'brand-550': #5E5CD0,
-        'brand-600': #534FC2,
-        'brand-650': #4844AD,
-        'brand-700': #3E3B98,
-        'brand-750': #36347D,
-        'brand-800': #2D2F5F,
-        'brand-850': #262848,
-        'brand-900': #1C1E32,
-        'brand-950': #11131F,
+        'logo-1-light': #0443F2,
+        'logo-2-light': #0443F2,
+        'logo-1-dark': #8FA9FF,
+        'logo-2-dark': #8FA9FF,
+        'brand-050': #E7EDFE,
+        'brand-100': #CFDCFD,
+        'brand-150': #B7CAFC,
+        'brand-200': #9FB9FB,
+        'brand-250': #87A7FA,
+        'brand-300': #6F96F9,
+        'brand-350': #5784F8,
+        'brand-400': #3F73F7,
+        'brand-450': #2761F6,
+        'brand-500': #0F50F5,
+        'brand-550': #0443F2,
+        'brand-600': #033BD9,
+        'brand-650': #0334C0,
+        'brand-700': #022CA7,
+        'brand-750': #02258E,
+        'brand-800': #011D75,
+        'brand-850': #01165C,
+        'brand-900': #010E43,
+        'brand-950': #00072A,
         'gray-000': #FFFFFF,
         'gray-025': #F8F8F9,
         'gray-050': #F0F0F3,
@@ -371,7 +371,7 @@ $themes: (
           'medium': 500,
           'bold': 600,
           'extrabold': 800,
-          'black': 900
+          'black': 800
         ),
         'families': (
           'base': #{Hanken Grotesk, Inter, Roboto Flex Variable, sans-serif},
@@ -439,12 +439,12 @@ $themes: (
             'primary-hover': #1B1B231A
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'primary-hover': #4844AD,
-            'secondary': #DDE2F5,
-            'secondary-hover': #CED3F1,
-            'tertiary': #EEF1FA,
-            'tertiary-hover': #DDE2F5
+            'primary': #0443F2,
+            'primary-hover': #0334C0,
+            'secondary': #CFDCFD,
+            'secondary-hover': #B7CAFC,
+            'tertiary': #E7EDFE,
+            'tertiary-hover': #CFDCFD
           ),
           'neutral': (
             'primary': #69697D,
@@ -493,9 +493,9 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF,
-            'secondary': #8F94FD,
-            'tertiary': #CED3F1
+            'primary': #0F50F5,
+            'secondary': #5784F8,
+            'tertiary': #B7CAFC
           ),
           'red': (
             'primary': #DA3B49,
@@ -550,8 +550,8 @@ $themes: (
         )
       ),
       'content': (
-        'logo1': #4844AD,
-        'logo2': #4844AD,
+        'logo1': #0443F2,
+        'logo2': #0443F2,
         'semantic': (
           'contextual': (
             'primary': #F8F8F9F2
@@ -560,10 +560,10 @@ $themes: (
             'primary': #F8F8F9F2
           ),
           'brand': (
-            'primary': #3E3B98,
-            'secondary': #534FC2,
-            'tertiary': #5E5CD0,
-            'on-brand': #EEF1FA
+            'primary': #022CA7,
+            'secondary': #033BD9,
+            'tertiary': #0443F2,
+            'on-brand': #E7EDFE
           ),
           'neutral': (
             'primary': #25252F,
@@ -602,7 +602,7 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF
+            'primary': #0F50F5
           ),
           'red': (
             'primary': #DA3B49
@@ -648,9 +648,9 @@ $themes: (
             'primary': #F8F8F933
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'secondary': #A0A5F6,
-            'tertiary': #CED3F1
+            'primary': #0443F2,
+            'secondary': #6F96F9,
+            'tertiary': #B7CAFC
           ),
           'neutral': (
             'primary': #69697D,
@@ -697,14 +697,42 @@ $themes: (
         'border-radius--active': 4px,
         'border-radius--focus': 4px
       ),
+      'resize-handle': (
+        'hover--color': #E2E2EA
+      ),
       'datagrid': (
         'header--color': #25252F,
         'header--size': 12px,
         'header--weight': 500,
         'body--background-color-hover': #F0F0F3
       ),
+      'forms-fileuploader': (
+        'border-style': solid,
+        'border-radius': 4px,
+        'border-width': 1px
+      ),
       'forms-checkbox': (
         'font-size': 0.875rem
+      ),
+      'forms-input': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-select': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-textarea': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-datepicker': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
       ),
       'badge': (
         'font-size': 0.75rem,
@@ -712,8 +740,8 @@ $themes: (
         'padding-inline': 0.5rem,
         'padding-block': 0.375rem,
         'accent': (
-          'background-color': #DDE2F5,
-          'color': #534FC2
+          'background-color': #CFDCFD,
+          'color': #033BD9
         ),
         'neutral': (
           'background-color': #E2E2EA,
@@ -741,29 +769,29 @@ $themes: (
   'dark': (
     'globals': (
       'colors': (
-        'logo-1-light': #4844AD,
-        'logo-2-light': #4844AD,
-        'logo-1-dark': #BEC5F0,
-        'logo-2-dark': #BEC5F0,
-        'brand-050': #EEF1FA,
-        'brand-100': #DDE2F5,
-        'brand-150': #CED3F1,
-        'brand-200': #BEC5F0,
-        'brand-250': #AFB5F1,
-        'brand-300': #A0A5F6,
-        'brand-350': #8F94FD,
-        'brand-400': #8184FC,
-        'brand-450': #7576EE,
-        'brand-500': #6969DF,
-        'brand-550': #5E5CD0,
-        'brand-600': #534FC2,
-        'brand-650': #4844AD,
-        'brand-700': #3E3B98,
-        'brand-750': #36347D,
-        'brand-800': #2D2F5F,
-        'brand-850': #262848,
-        'brand-900': #1C1E32,
-        'brand-950': #11131F,
+        'logo-1-light': #0443F2,
+        'logo-2-light': #0443F2,
+        'logo-1-dark': #8FA9FF,
+        'logo-2-dark': #8FA9FF,
+        'brand-050': #E7EDFE,
+        'brand-100': #CFDCFD,
+        'brand-150': #B7CAFC,
+        'brand-200': #9FB9FB,
+        'brand-250': #87A7FA,
+        'brand-300': #6F96F9,
+        'brand-350': #5784F8,
+        'brand-400': #3F73F7,
+        'brand-450': #2761F6,
+        'brand-500': #0F50F5,
+        'brand-550': #0443F2,
+        'brand-600': #033BD9,
+        'brand-650': #0334C0,
+        'brand-700': #022CA7,
+        'brand-750': #02258E,
+        'brand-800': #011D75,
+        'brand-850': #01165C,
+        'brand-900': #010E43,
+        'brand-950': #00072A,
         'gray-000': #FFFFFF,
         'gray-025': #F8F8F9,
         'gray-050': #F0F0F3,
@@ -1110,7 +1138,7 @@ $themes: (
           'medium': 500,
           'bold': 600,
           'extrabold': 800,
-          'black': 900
+          'black': 800
         ),
         'families': (
           'base': #{Hanken Grotesk, Inter, Roboto Flex Variable, sans-serif},
@@ -1178,12 +1206,12 @@ $themes: (
             'primary-hover': #F8F8F91A
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'primary-hover': #4844AD,
-            'secondary': #3E3B98,
-            'secondary-hover': #36347D,
-            'tertiary': #36347D,
-            'tertiary-hover': #2D2F5F
+            'primary': #0443F2,
+            'primary-hover': #0334C0,
+            'secondary': #022CA7,
+            'secondary-hover': #02258E,
+            'tertiary': #02258E,
+            'tertiary-hover': #011D75
           ),
           'neutral': (
             'primary': #69697D,
@@ -1232,9 +1260,9 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #8F94FD,
-            'secondary': #7576EE,
-            'tertiary': #5E5CD0
+            'primary': #5784F8,
+            'secondary': #2761F6,
+            'tertiary': #0443F2
           ),
           'red': (
             'primary': #F37B7E,
@@ -1289,8 +1317,8 @@ $themes: (
         )
       ),
       'content': (
-        'logo1': #BEC5F0,
-        'logo2': #BEC5F0,
+        'logo1': #8FA9FF,
+        'logo2': #8FA9FF,
         'semantic': (
           'contextual': (
             'primary': #1B1B23D9
@@ -1299,10 +1327,10 @@ $themes: (
             'primary': #1B1B23D9
           ),
           'brand': (
-            'primary': #EEF1FA,
-            'secondary': #DDE2F5,
-            'tertiary': #AFB5F1,
-            'on-brand': #EEF1FA
+            'primary': #E7EDFE,
+            'secondary': #CFDCFD,
+            'tertiary': #87A7FA,
+            'on-brand': #E7EDFE
           ),
           'neutral': (
             'primary': #F0F0F3,
@@ -1341,7 +1369,7 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF
+            'primary': #0F50F5
           ),
           'red': (
             'primary': #DA3B49
@@ -1387,9 +1415,9 @@ $themes: (
             'primary': #1B1B2333
           ),
           'brand': (
-            'primary': #7576EE,
-            'secondary': #534FC2,
-            'tertiary': #3E3B98
+            'primary': #2761F6,
+            'secondary': #033BD9,
+            'tertiary': #022CA7
           ),
           'neutral': (
             'primary': #828297,
@@ -1436,14 +1464,42 @@ $themes: (
         'border-radius--active': 4px,
         'border-radius--focus': 4px
       ),
+      'resize-handle': (
+        'hover--color': #E2E2EA
+      ),
       'datagrid': (
         'header--color': #25252F,
         'header--size': 12px,
         'header--weight': 500,
         'body--background-color-hover': #F0F0F3
       ),
+      'forms-fileuploader': (
+        'border-style': solid,
+        'border-radius': 4px,
+        'border-width': 1px
+      ),
       'forms-checkbox': (
         'font-size': 0.875rem
+      ),
+      'forms-input': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-select': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-textarea': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-datepicker': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
       ),
       'badge': (
         'font-size': 0.75rem,
@@ -1451,8 +1507,8 @@ $themes: (
         'padding-inline': 0.5rem,
         'padding-block': 0.375rem,
         'accent': (
-          'background-color': #DDE2F5,
-          'color': #534FC2
+          'background-color': #CFDCFD,
+          'color': #033BD9
         ),
         'neutral': (
           'background-color': #E2E2EA,
@@ -1835,8 +1891,7 @@ $themes: (
         ),
         'weights': (
           'thin': 100,
-          'extrabold': 800,
-          'black': 900
+          'extrabold': 800
         ),
         'families': (
           'accent': #{Marianne, Inter, Roboto Flex Variable, sans-serif},
@@ -1891,12 +1946,12 @@ $themes: (
             'primary-hover': #1B1B231A
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'primary-hover': #4844AD,
-            'secondary': #DDE2F5,
-            'secondary-hover': #CED3F1,
-            'tertiary': #EEF1FA,
-            'tertiary-hover': #DDE2F5
+            'primary': #0443F2,
+            'primary-hover': #0334C0,
+            'secondary': #CFDCFD,
+            'secondary-hover': #B7CAFC,
+            'tertiary': #E7EDFE,
+            'tertiary-hover': #CFDCFD
           ),
           'neutral': (
             'primary': #69697D,
@@ -1945,9 +2000,9 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF,
-            'secondary': #8F94FD,
-            'tertiary': #CED3F1
+            'primary': #0F50F5,
+            'secondary': #5784F8,
+            'tertiary': #B7CAFC
           ),
           'red': (
             'primary': #DA3B49,
@@ -2002,8 +2057,8 @@ $themes: (
         )
       ),
       'content': (
-        'logo1': #4844AD,
-        'logo2': #4844AD,
+        'logo1': #0443F2,
+        'logo2': #0443F2,
         'semantic': (
           'contextual': (
             'primary': #F8F8F9F2
@@ -2012,10 +2067,10 @@ $themes: (
             'primary': #F8F8F9F2
           ),
           'brand': (
-            'primary': #3E3B98,
-            'secondary': #534FC2,
-            'tertiary': #5E5CD0,
-            'on-brand': #EEF1FA
+            'primary': #022CA7,
+            'secondary': #033BD9,
+            'tertiary': #0443F2,
+            'on-brand': #E7EDFE
           ),
           'neutral': (
             'primary': #25252F,
@@ -2054,7 +2109,7 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF
+            'primary': #0F50F5
           ),
           'red': (
             'primary': #DA3B49
@@ -2100,9 +2155,9 @@ $themes: (
             'primary': #F8F8F933
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'secondary': #A0A5F6,
-            'tertiary': #CED3F1
+            'primary': #0443F2,
+            'secondary': #6F96F9,
+            'tertiary': #B7CAFC
           ),
           'neutral': (
             'primary': #69697D,
@@ -2149,14 +2204,42 @@ $themes: (
         'border-radius--active': 4px,
         'border-radius--focus': 4px
       ),
+      'resize-handle': (
+        'hover--color': #E2E2EA
+      ),
       'datagrid': (
         'header--color': #25252F,
         'header--size': 12px,
         'header--weight': 500,
         'body--background-color-hover': #F0F0F3
       ),
+      'forms-fileuploader': (
+        'border-style': solid,
+        'border-radius': 4px,
+        'border-width': 1px
+      ),
       'forms-checkbox': (
         'font-size': 0.875rem
+      ),
+      'forms-input': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-select': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-textarea': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-datepicker': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
       ),
       'badge': (
         'font-size': 0.75rem,
@@ -2164,8 +2247,8 @@ $themes: (
         'padding-inline': 0.5rem,
         'padding-block': 0.375rem,
         'accent': (
-          'background-color': #DDE2F5,
-          'color': #534FC2
+          'background-color': #CFDCFD,
+          'color': #033BD9
         ),
         'neutral': (
           'background-color': #E2E2EA,
@@ -2548,8 +2631,7 @@ $themes: (
         ),
         'weights': (
           'thin': 100,
-          'extrabold': 800,
-          'black': 900
+          'extrabold': 800
         ),
         'families': (
           'accent': #{Marianne, Inter, Roboto Flex Variable, sans-serif},
@@ -2604,12 +2686,12 @@ $themes: (
             'primary-hover': #F8F8F91A
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'primary-hover': #4844AD,
-            'secondary': #3E3B98,
-            'secondary-hover': #36347D,
-            'tertiary': #36347D,
-            'tertiary-hover': #2D2F5F
+            'primary': #0443F2,
+            'primary-hover': #0334C0,
+            'secondary': #022CA7,
+            'secondary-hover': #02258E,
+            'tertiary': #02258E,
+            'tertiary-hover': #011D75
           ),
           'neutral': (
             'primary': #69697D,
@@ -2658,9 +2740,9 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #8F94FD,
-            'secondary': #7576EE,
-            'tertiary': #5E5CD0
+            'primary': #5784F8,
+            'secondary': #2761F6,
+            'tertiary': #0443F2
           ),
           'red': (
             'primary': #F37B7E,
@@ -2715,8 +2797,8 @@ $themes: (
         )
       ),
       'content': (
-        'logo1': #BEC5F0,
-        'logo2': #BEC5F0,
+        'logo1': #8FA9FF,
+        'logo2': #8FA9FF,
         'semantic': (
           'contextual': (
             'primary': #1B1B23D9
@@ -2725,10 +2807,10 @@ $themes: (
             'primary': #1B1B23D9
           ),
           'brand': (
-            'primary': #EEF1FA,
-            'secondary': #DDE2F5,
-            'tertiary': #AFB5F1,
-            'on-brand': #EEF1FA
+            'primary': #E7EDFE,
+            'secondary': #CFDCFD,
+            'tertiary': #87A7FA,
+            'on-brand': #E7EDFE
           ),
           'neutral': (
             'primary': #F0F0F3,
@@ -2767,7 +2849,7 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF
+            'primary': #0F50F5
           ),
           'red': (
             'primary': #DA3B49
@@ -2813,9 +2895,9 @@ $themes: (
             'primary': #1B1B2333
           ),
           'brand': (
-            'primary': #7576EE,
-            'secondary': #534FC2,
-            'tertiary': #3E3B98
+            'primary': #2761F6,
+            'secondary': #033BD9,
+            'tertiary': #022CA7
           ),
           'neutral': (
             'primary': #828297,
@@ -2862,14 +2944,42 @@ $themes: (
         'border-radius--active': 4px,
         'border-radius--focus': 4px
       ),
+      'resize-handle': (
+        'hover--color': #E2E2EA
+      ),
       'datagrid': (
         'header--color': #25252F,
         'header--size': 12px,
         'header--weight': 500,
         'body--background-color-hover': #F0F0F3
       ),
+      'forms-fileuploader': (
+        'border-style': solid,
+        'border-radius': 4px,
+        'border-width': 1px
+      ),
       'forms-checkbox': (
         'font-size': 0.875rem
+      ),
+      'forms-input': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-select': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-textarea': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-datepicker': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
       ),
       'badge': (
         'font-size': 0.75rem,
@@ -2877,8 +2987,8 @@ $themes: (
         'padding-inline': 0.5rem,
         'padding-block': 0.375rem,
         'accent': (
-          'background-color': #DDE2F5,
-          'color': #534FC2
+          'background-color': #CFDCFD,
+          'color': #033BD9
         ),
         'neutral': (
           'background-color': #E2E2EA,
@@ -3264,8 +3374,7 @@ $themes: (
         ),
         'weights': (
           'thin': 100,
-          'extrabold': 800,
-          'black': 900
+          'extrabold': 800
         ),
         'families': (
           'accent': #{Marianne, Inter, Roboto Flex Variable, sans-serif},
@@ -3320,12 +3429,12 @@ $themes: (
             'primary-hover': #1B1B231A
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'primary-hover': #4844AD,
-            'secondary': #DDE2F5,
-            'secondary-hover': #CED3F1,
-            'tertiary': #EEF1FA,
-            'tertiary-hover': #DDE2F5
+            'primary': #0443F2,
+            'primary-hover': #0334C0,
+            'secondary': #CFDCFD,
+            'secondary-hover': #B7CAFC,
+            'tertiary': #E7EDFE,
+            'tertiary-hover': #CFDCFD
           ),
           'neutral': (
             'primary': #69697D,
@@ -3374,9 +3483,9 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF,
-            'secondary': #8F94FD,
-            'tertiary': #CED3F1
+            'primary': #0F50F5,
+            'secondary': #5784F8,
+            'tertiary': #B7CAFC
           ),
           'red': (
             'primary': #DA3B49,
@@ -3431,8 +3540,8 @@ $themes: (
         )
       ),
       'content': (
-        'logo1': #4844AD,
-        'logo2': #4844AD,
+        'logo1': #0443F2,
+        'logo2': #0443F2,
         'semantic': (
           'contextual': (
             'primary': #F8F8F9F2
@@ -3441,10 +3550,10 @@ $themes: (
             'primary': #F8F8F9F2
           ),
           'brand': (
-            'primary': #3E3B98,
-            'secondary': #534FC2,
-            'tertiary': #5E5CD0,
-            'on-brand': #EEF1FA
+            'primary': #022CA7,
+            'secondary': #033BD9,
+            'tertiary': #0443F2,
+            'on-brand': #E7EDFE
           ),
           'neutral': (
             'primary': #25252F,
@@ -3483,7 +3592,7 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF
+            'primary': #0F50F5
           ),
           'red': (
             'primary': #DA3B49
@@ -3529,9 +3638,9 @@ $themes: (
             'primary': #F8F8F933
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'secondary': #A0A5F6,
-            'tertiary': #CED3F1
+            'primary': #0443F2,
+            'secondary': #6F96F9,
+            'tertiary': #B7CAFC
           ),
           'neutral': (
             'primary': #69697D,
@@ -3578,14 +3687,42 @@ $themes: (
         'border-radius--active': 4px,
         'border-radius--focus': 4px
       ),
+      'resize-handle': (
+        'hover--color': #E2E2EA
+      ),
       'datagrid': (
         'header--color': #25252F,
         'header--size': 12px,
         'header--weight': 500,
         'body--background-color-hover': #F0F0F3
       ),
+      'forms-fileuploader': (
+        'border-style': solid,
+        'border-radius': 4px,
+        'border-width': 1px
+      ),
       'forms-checkbox': (
         'font-size': 0.875rem
+      ),
+      'forms-input': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-select': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-textarea': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-datepicker': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
       ),
       'badge': (
         'font-size': 0.75rem,
@@ -3593,8 +3730,8 @@ $themes: (
         'padding-inline': 0.5rem,
         'padding-block': 0.375rem,
         'accent': (
-          'background-color': #DDE2F5,
-          'color': #534FC2
+          'background-color': #CFDCFD,
+          'color': #033BD9
         ),
         'neutral': (
           'background-color': #E2E2EA,
@@ -3980,8 +4117,7 @@ $themes: (
         ),
         'weights': (
           'thin': 100,
-          'extrabold': 800,
-          'black': 900
+          'extrabold': 800
         ),
         'families': (
           'accent': #{Marianne, Inter, Roboto Flex Variable, sans-serif},
@@ -4036,12 +4172,12 @@ $themes: (
             'primary-hover': #F8F8F91A
           ),
           'brand': (
-            'primary': #5E5CD0,
-            'primary-hover': #4844AD,
-            'secondary': #3E3B98,
-            'secondary-hover': #36347D,
-            'tertiary': #36347D,
-            'tertiary-hover': #2D2F5F
+            'primary': #0443F2,
+            'primary-hover': #0334C0,
+            'secondary': #022CA7,
+            'secondary-hover': #02258E,
+            'tertiary': #02258E,
+            'tertiary-hover': #011D75
           ),
           'neutral': (
             'primary': #69697D,
@@ -4090,9 +4226,9 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #8F94FD,
-            'secondary': #7576EE,
-            'tertiary': #5E5CD0
+            'primary': #5784F8,
+            'secondary': #2761F6,
+            'tertiary': #0443F2
           ),
           'red': (
             'primary': #F37B7E,
@@ -4147,8 +4283,8 @@ $themes: (
         )
       ),
       'content': (
-        'logo1': #BEC5F0,
-        'logo2': #BEC5F0,
+        'logo1': #8FA9FF,
+        'logo2': #8FA9FF,
         'semantic': (
           'contextual': (
             'primary': #1B1B23D9
@@ -4157,10 +4293,10 @@ $themes: (
             'primary': #1B1B23D9
           ),
           'brand': (
-            'primary': #EEF1FA,
-            'secondary': #DDE2F5,
-            'tertiary': #AFB5F1,
-            'on-brand': #EEF1FA
+            'primary': #E7EDFE,
+            'secondary': #CFDCFD,
+            'tertiary': #87A7FA,
+            'on-brand': #E7EDFE
           ),
           'neutral': (
             'primary': #F0F0F3,
@@ -4199,7 +4335,7 @@ $themes: (
         ),
         'palette': (
           'brand': (
-            'primary': #6969DF
+            'primary': #0F50F5
           ),
           'red': (
             'primary': #DA3B49
@@ -4245,9 +4381,9 @@ $themes: (
             'primary': #1B1B2333
           ),
           'brand': (
-            'primary': #7576EE,
-            'secondary': #534FC2,
-            'tertiary': #3E3B98
+            'primary': #2761F6,
+            'secondary': #033BD9,
+            'tertiary': #022CA7
           ),
           'neutral': (
             'primary': #828297,
@@ -4294,14 +4430,42 @@ $themes: (
         'border-radius--active': 4px,
         'border-radius--focus': 4px
       ),
+      'resize-handle': (
+        'hover--color': #E2E2EA
+      ),
       'datagrid': (
         'header--color': #25252F,
         'header--size': 12px,
         'header--weight': 500,
         'body--background-color-hover': #F0F0F3
       ),
+      'forms-fileuploader': (
+        'border-style': solid,
+        'border-radius': 4px,
+        'border-width': 1px
+      ),
       'forms-checkbox': (
         'font-size': 0.875rem
+      ),
+      'forms-input': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-select': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-textarea': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
+      ),
+      'forms-datepicker': (
+        'border-radius': 4px,
+        'border-radius--hover': 4px,
+        'border-radius--focus': 4px
       ),
       'badge': (
         'font-size': 0.75rem,
@@ -4309,8 +4473,8 @@ $themes: (
         'padding-inline': 0.5rem,
         'padding-block': 0.375rem,
         'accent': (
-          'background-color': #DDE2F5,
-          'color': #534FC2
+          'background-color': #CFDCFD,
+          'color': #033BD9
         ),
         'neutral': (
           'background-color': #E2E2EA,
