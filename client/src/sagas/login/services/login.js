@@ -15,22 +15,61 @@ import {
 } from '../../../utils/silent-login';
 import Paths from '../../../constants/Paths';
 
+const FLOW_KEY_PREFIX = 'oidc-flow:';
+const FLOW_MAX_AGE = 60 * 60 * 1000;
+
+const isFlowExpired = (flow) => Date.now() - flow.startedAt > FLOW_MAX_AGE;
+
+const parseFlow = (value) => {
+  try {
+    const flow = JSON.parse(value);
+    return flow && typeof flow.startedAt === 'number' ? flow : null;
+  } catch {
+    return null;
+  }
+};
+
+// Keyed by state, so the callback can land in any tab and parallel sign-ins do not overwrite each other.
+const saveFlow = (state, flow) => {
+  Object.keys(window.localStorage)
+    .filter((key) => key.startsWith(FLOW_KEY_PREFIX))
+    .forEach((key) => {
+      const stored = parseFlow(window.localStorage.getItem(key));
+
+      if (!stored || isFlowExpired(stored)) {
+        window.localStorage.removeItem(key);
+      }
+    });
+
+  window.localStorage.setItem(
+    `${FLOW_KEY_PREFIX}${state}`,
+    JSON.stringify({ ...flow, startedAt: Date.now() }),
+  );
+};
+
+const takeFlow = (state) => {
+  if (state === null) {
+    return null;
+  }
+
+  const key = `${FLOW_KEY_PREFIX}${state}`;
+  const flow = parseFlow(window.localStorage.getItem(key));
+  window.localStorage.removeItem(key);
+
+  return flow && !isFlowExpired(flow) ? flow : null;
+};
+
 const redirectToOidc = (oidcConfig, { isSilent = false } = {}) => {
   const state = nanoid();
-  window.sessionStorage.setItem('oidc-state', state);
-
   const nonce = nanoid();
-  window.sessionStorage.setItem('oidc-nonce', nonce);
+  saveFlow(state, { nonce, isSilent });
 
   let redirectUrl = `${oidcConfig.authorizationUrl}`;
   redirectUrl += `&state=${encodeURIComponent(state)}`;
   redirectUrl += `&nonce=${encodeURIComponent(nonce)}`;
 
   if (isSilent) {
-    window.sessionStorage.setItem('oidc-silent', 'true');
     redirectUrl += '&prompt=none';
-  } else {
-    window.sessionStorage.removeItem('oidc-silent');
   }
 
   window.location.href = redirectUrl;
@@ -88,14 +127,8 @@ export function* authenticateUsingOidc() {
 export function* authenticateUsingOidcCallback() {
   const params = new URLSearchParams(window.location.hash.substring(1) || window.location.search);
 
-  const state = window.sessionStorage.getItem('oidc-state');
-  window.sessionStorage.removeItem('oidc-state');
-
-  const nonce = window.sessionStorage.getItem('oidc-nonce');
-  window.sessionStorage.removeItem('oidc-nonce');
-
-  const isSilent = window.sessionStorage.getItem('oidc-silent') === 'true';
-  window.sessionStorage.removeItem('oidc-silent');
+  const flow = takeFlow(params.get('state'));
+  const isSilent = flow !== null && flow.isSilent;
 
   yield put(replace(Paths.LOGIN));
 
@@ -107,7 +140,7 @@ export function* authenticateUsingOidcCallback() {
 
   if (params.get('error') !== null) {
     // Like the other apps, any failure of a silent attempt just leaves the user on the login page.
-    if (isSilent && state !== null && params.get('state') === state) {
+    if (isSilent) {
       yield put(actions.authenticateUsingOidc.silentFailure());
       return;
     }
@@ -130,19 +163,10 @@ export function* authenticateUsingOidcCallback() {
     return;
   }
 
-  if (params.get('state') !== state) {
+  if (flow === null) {
     yield put(
       actions.authenticateUsingOidc.failure(
         new Error('Unable to process OIDC response: state mismatch'),
-      ),
-    );
-    return;
-  }
-
-  if (nonce === null) {
-    yield put(
-      actions.authenticateUsingOidc.failure(
-        new Error('Unable to process OIDC response: no nonce issued'),
       ),
     );
     return;
@@ -155,7 +179,7 @@ export function* authenticateUsingOidcCallback() {
       item: { accessToken, idToken },
     } = yield call(api.exchangeForAccessTokenUsingOidc, {
       code,
-      nonce,
+      nonce: flow.nonce,
     }));
   } catch (error) {
     yield put(actions.authenticateUsingOidc.failure(error));

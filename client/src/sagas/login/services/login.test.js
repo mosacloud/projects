@@ -53,6 +53,13 @@ const oidc = (overrides) => ({
   ...overrides,
 });
 
+const flowKey = (state) => `oidc-flow:${state}`;
+
+const storedFlow = (state) => JSON.parse(window.localStorage.getItem(flowKey(state)));
+
+const storeFlow = (state, flow) =>
+  window.localStorage.setItem(flowKey(state), JSON.stringify({ startedAt: Date.now(), ...flow }));
+
 const run = async (saga, state = { root: { config: { oidc: oidc() } } }, ...args) => {
   const dispatched = [];
 
@@ -75,7 +82,6 @@ describe('silent login', () => {
 
   beforeEach(() => {
     window.localStorage.clear();
-    window.sessionStorage.clear();
     jest.resetAllMocks();
     setLocation();
   });
@@ -94,7 +100,7 @@ describe('silent login', () => {
 
       expect(window.location.href).toContain(AUTHORIZATION_URL);
       expect(window.location.href).toContain('&prompt=none');
-      expect(window.sessionStorage.getItem('oidc-silent')).toBe('true');
+      expect(storedFlow('random-id').isSilent).toBe(true);
     });
 
     test('puts prompt=none once, last, after state and nonce', async () => {
@@ -105,29 +111,41 @@ describe('silent login', () => {
       expect(window.location.href).toBe(
         `${AUTHORIZATION_URL}&state=random-id&nonce=random-id&prompt=none`,
       );
-      expect(window.sessionStorage.getItem('oidc-state')).toBe('random-id');
-      expect(window.sessionStorage.getItem('oidc-nonce')).toBe('random-id');
+      expect(storedFlow('random-id').nonce).toBe('random-id');
     });
 
-    test('keeps the sign-in transaction in this tab, so another login tab cannot overwrite it', async () => {
+    test('keeps another sign-in that is still under way when a new one starts', async () => {
+      storeFlow('other-state', { nonce: 'other-nonce', isSilent: false });
       withConfig({ oidc: oidc() });
 
       await run(initializeLogin);
 
-      ['oidc-state', 'oidc-nonce', 'oidc-silent'].forEach((key) => {
-        expect(window.sessionStorage.getItem(key)).not.toBeNull();
-        expect(window.localStorage.getItem(key)).toBeNull();
+      expect(storedFlow('other-state').nonce).toBe('other-nonce');
+      expect(storedFlow('random-id')).not.toBeNull();
+    });
+
+    test('drops sign-ins that were abandoned or unreadable when a new one starts', async () => {
+      storeFlow('abandoned', {
+        nonce: 'n',
+        isSilent: false,
+        startedAt: Date.now() - 2 * 60 * 60 * 1000,
       });
+      window.localStorage.setItem(flowKey('broken'), 'not json');
+      withConfig({ oidc: oidc() });
+
+      await run(initializeLogin);
+
+      expect(window.localStorage.getItem(flowKey('abandoned'))).toBeNull();
+      expect(window.localStorage.getItem(flowKey('broken'))).toBeNull();
     });
 
     test('what the redirect stores is what the callback checks', async () => {
       withConfig({ oidc: oidc() });
       await run(initializeLogin);
 
-      const storedState = window.sessionStorage.getItem('oidc-state');
       setLocation({
         pathname: Paths.OIDC_CALLBACK,
-        hash: `#error=login_required&state=${storedState}`,
+        hash: '#error=login_required&state=random-id',
       });
 
       const actions = await run(authenticateUsingOidcCallback);
@@ -140,7 +158,7 @@ describe('silent login', () => {
     test('stays on the login page when storage breaks after the cooldown was claimed', async () => {
       withConfig({ oidc: oidc() });
       const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation((key) => {
-        if (key === 'oidc-state') {
+        if (key.startsWith('oidc-flow:')) {
           throw new Error('storage blocked');
         }
       });
@@ -251,26 +269,19 @@ describe('silent login', () => {
   });
 
   describe('authenticateUsingOidc (sign-in button)', () => {
-    test('never asks for prompt=none, and clears a leftover silent flag', async () => {
-      window.sessionStorage.setItem('oidc-silent', 'true');
-
+    test('never asks for prompt=none, and stores a sign-in that is not silent', async () => {
       await run(authenticateUsingOidc);
 
       expect(window.location.href).toContain(AUTHORIZATION_URL);
       expect(window.location.href).not.toContain('prompt');
-      expect(window.sessionStorage.getItem('oidc-silent')).toBeNull();
+      expect(storedFlow('random-id').isSilent).toBe(false);
     });
   });
 
   describe('authenticateUsingOidcCallback', () => {
     const callbackWith = (query, { isSilent }) => {
       setLocation({ pathname: Paths.OIDC_CALLBACK, hash: `#${query}` });
-      window.sessionStorage.setItem('oidc-state', 'state-1');
-      window.sessionStorage.setItem('oidc-nonce', 'nonce-1');
-
-      if (isSilent) {
-        window.sessionStorage.setItem('oidc-silent', 'true');
-      }
+      storeFlow('state-1', { nonce: 'nonce-1', isSilent });
     };
 
     const types = (actions) => actions.map(({ type }) => type);
@@ -291,7 +302,7 @@ describe('silent login', () => {
       expect(types(actions)).toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SILENT_FAILURE);
       expect(types(actions)).not.toContain(ActionTypes.USING_OIDC_AUTHENTICATE__FAILURE);
       expect(api.exchangeForAccessTokenUsingOidc).not.toHaveBeenCalled();
-      expect(window.sessionStorage.getItem('oidc-silent')).toBeNull();
+      expect(window.localStorage.getItem(flowKey('state-1'))).toBeNull();
     });
 
     test('still shows an error that did not come from a silent attempt', async () => {
@@ -343,7 +354,7 @@ describe('silent login', () => {
       const actions = await run(authenticateUsingOidcCallback);
 
       expect(types(actions)).toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SUCCESS);
-      expect(window.sessionStorage.getItem('oidc-silent')).toBeNull();
+      expect(window.localStorage.getItem(flowKey('state-1'))).toBeNull();
     });
 
     test('does not sign in when the user logs out in another tab while the code is being exchanged', async () => {
@@ -384,12 +395,25 @@ describe('silent login', () => {
 
     test('shows a silent login_required when neither side has a state', async () => {
       setLocation({ pathname: Paths.OIDC_CALLBACK, hash: '#error=login_required' });
-      window.sessionStorage.setItem('oidc-silent', 'true');
 
       const actions = await run(authenticateUsingOidcCallback);
 
       expect(types(actions)).toContain(ActionTypes.USING_OIDC_AUTHENTICATE__FAILURE);
       expect(types(actions)).not.toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SILENT_FAILURE);
+    });
+
+    test('rejects a response whose sign-in is older than an hour', async () => {
+      callbackWith('code=abc&state=state-1', { isSilent: false });
+      storeFlow('state-1', {
+        nonce: 'nonce-1',
+        isSilent: false,
+        startedAt: Date.now() - 2 * 60 * 60 * 1000,
+      });
+
+      const actions = await run(authenticateUsingOidcCallback);
+
+      expect(types(actions)).toContain(ActionTypes.USING_OIDC_AUTHENTICATE__FAILURE);
+      expect(api.exchangeForAccessTokenUsingOidc).not.toHaveBeenCalled();
     });
 
     test('does not start another redirect after a silent login_required', async () => {
