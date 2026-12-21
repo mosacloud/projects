@@ -1,3 +1,5 @@
+const { resolveEmailLanguage, getEmailTexts } = require('../../../utils/email-texts');
+
 const valuesValidator = (value) => {
   if (!_.isPlainObject(value)) {
     return false;
@@ -14,16 +16,9 @@ const valuesValidator = (value) => {
   return true;
 };
 
-const cardUrl = (card) => `${process.env.BASE_URL}/cards/${card.id}`;
-
-// Why the user gets the email, shown in its footer.
-const EmailReasons = {
-  MENTION: 'vous avez été mentionné(e)',
-  ASSIGNMENT: 'une carte vous a été assignée',
-  SUBSCRIPTION: 'vous suivez cette carte',
-};
-
 const strong = (text) => `<strong>${_.escape(text)}</strong>`;
+
+const cardUrl = (card) => `${process.env.BASE_URL}/cards/${card.id}`;
 
 // The notification center always gets every notification, but emails follow the
 // user's preferences: mentions, assignments, and activity on subscribed cards
@@ -36,14 +31,16 @@ const buildAndSendEmail = async (
   notifiableUser,
   isCardSubscriber,
 ) => {
-  let subject;
-  let heading;
-  let body;
-  let reason;
+  const language = resolveEmailLanguage(
+    notifiableUser.language,
+    sails.config.custom.defaultLanguage,
+  );
+  const texts = getEmailTexts(language);
 
-  const actorName = strong(actorUser.name);
-  const quotedCardName = `« ${strong(card.name)} »`;
-  const boardName = strong(board.name);
+  let template;
+  let reason;
+  let extraParams = {};
+
   const isSubscriptionEmail = isCardSubscriber && notifiableUser.notifySubscribedCardsByEmail;
 
   switch (action.type) {
@@ -53,17 +50,12 @@ const buildAndSendEmail = async (
         .includes(notifiableUser.id);
 
       if (isMentioned && notifiableUser.notifyMentionsByEmail) {
-        subject = `${actorUser.name} vous a mentionné dans « ${card.name} »`;
-        heading = 'Vous avez été mentionné(e)';
-        body =
-          `<p>${actorName} vous a mentionné dans ${quotedCardName} (tableau ${boardName}) :</p>` +
-          `<p>« ${sails.helpers.comments.formatText(action.data.text)} »</p>`;
-        reason = EmailReasons.MENTION;
+        template = texts.mention;
+        extraParams = { text: sails.helpers.comments.formatText(action.data.text) };
+        reason = texts.reasons.mention;
       } else if (isSubscriptionEmail) {
-        subject = `${actorUser.name} a commenté « ${card.name} »`;
-        heading = 'Nouveau commentaire';
-        body = `<p>${actorName} a commenté ${quotedCardName} dans le tableau ${boardName}.</p>`;
-        reason = EmailReasons.SUBSCRIPTION;
+        template = texts.comment;
+        reason = texts.reasons.subscription;
       } else {
         return;
       }
@@ -75,45 +67,47 @@ const buildAndSendEmail = async (
         return;
       }
 
-      subject = `${actorUser.name} vous a assigné « ${card.name} »`;
-      heading = 'Nouvelle carte assignée';
-      body = `<p>${actorName} vous a assigné ${quotedCardName} dans le tableau ${boardName}.</p>`;
-      reason = EmailReasons.ASSIGNMENT;
+      template = texts.assignment;
+      reason = texts.reasons.assignment;
       break;
     case Action.Types.MOVE_CARD:
       if (!isSubscriptionEmail) {
         return;
       }
 
-      subject = `${actorUser.name} a déplacé « ${card.name} »`;
-      heading = 'Carte déplacée';
-      body =
-        `<p>${actorName} a déplacé ${quotedCardName} ` +
-        `de ${strong(action.data.fromList.name)} vers ${strong(action.data.toList.name)} ` +
-        `dans le tableau ${boardName}.</p>`;
-      reason = EmailReasons.SUBSCRIPTION;
+      template = texts.move;
+      extraParams = {
+        fromList: strong(action.data.fromList.name),
+        toList: strong(action.data.toList.name),
+      };
+      reason = texts.reasons.subscription;
       break;
     case Action.Types.UPDATE_DESCRIPTION:
       if (!isSubscriptionEmail) {
         return;
       }
 
-      subject = `${actorUser.name} a modifié la description de « ${card.name} »`;
-      heading = 'Description modifiée';
-      body = `<p>${actorName} a modifié la description de ${quotedCardName} dans le tableau ${boardName}.</p>`;
-      reason = EmailReasons.SUBSCRIPTION;
+      template = texts.description;
+      reason = texts.reasons.subscription;
       break;
     default:
       return;
   }
 
+  const subject = template.subject({ actor: actorUser.name, card: card.name });
   const html = sails.helpers.utils.buildEmailHtml.with({
     subject,
-    heading,
-    body,
+    heading: template.heading,
+    body: template.body({
+      ...extraParams,
+      actor: strong(actorUser.name),
+      card: strong(card.name),
+      board: strong(board.name),
+    }),
     buttonUrl: cardUrl(card),
-    buttonLabel: 'Voir la carte',
-    footerReason: reason,
+    buttonLabel: texts.viewCard,
+    footerReason: reason(sails.config.custom.serviceName),
+    language,
   });
 
   await sails.helpers.utils.sendEmail.with({

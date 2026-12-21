@@ -188,7 +188,7 @@ describe('card activity emails', () => {
       await settleEmails(1);
 
       expect(sentEmails).to.have.lengthOf(1);
-      expect(emailTo(SUBSCRIBER_ID).subject).to.equal(`User ${ACTOR_ID} a déplacé « Card »`);
+      expect(emailTo(SUBSCRIBER_ID).subject).to.equal(`User ${ACTOR_ID} moved “Card”`);
       expect(emailTo(SUBSCRIBER_ID).html).to.include('<strong>To do</strong>');
       expect(emailTo(SUBSCRIBER_ID).html).to.include('<strong>Done</strong>');
     });
@@ -217,7 +217,7 @@ describe('card activity emails', () => {
 
       expect(sentEmails).to.have.lengthOf(1);
       expect(emailTo(SUBSCRIBER_ID).subject).to.equal(
-        `User ${ACTOR_ID} a modifié la description de « Card »`,
+        `User ${ACTOR_ID} edited the description of “Card”`,
       );
       expect(await Action.count({ cardId: CARD_ID, type: 'updateDescription' })).to.equal(1);
     });
@@ -244,6 +244,44 @@ describe('card activity emails', () => {
     });
   });
 
+  describe('language of the recipient', () => {
+    const assign = (userId) => request('POST', `/api/cards/${CARD_ID}/memberships`, { userId });
+
+    const assignWithLanguage = async (language) => {
+      await User.updateOne({ id: MEMBER_ID }).set({ language });
+      await assign(MEMBER_ID);
+      await settleEmails(1);
+
+      return emailTo(MEMBER_ID);
+    };
+
+    afterEach(async () => {
+      await User.updateOne({ id: MEMBER_ID }).set({ language: null });
+    });
+
+    it('writes in French for a user who chose French', async () => {
+      const email = await assignWithLanguage('fr-FR');
+
+      expect(email.subject).to.equal(`User ${ACTOR_ID} vous a assigné « Card »`);
+      expect(email.html).to.include('<html lang="fr">');
+      expect(email.html).to.include('Voir la carte');
+    });
+
+    it('writes in Dutch for a user who chose Dutch', async () => {
+      const email = await assignWithLanguage('nl-NL');
+
+      expect(email.subject).to.equal(`User ${ACTOR_ID} heeft je “Card” toegewezen`);
+      expect(email.html).to.include('<html lang="nl">');
+      expect(email.html).to.include('Kaart bekijken');
+    });
+
+    it('writes in English for a language without email texts', async () => {
+      const email = await assignWithLanguage('de-DE');
+
+      expect(email.subject).to.equal(`User ${ACTOR_ID} assigned you “Card”`);
+    });
+  });
+
   describe('assigning a card', () => {
     const assign = (userId) => request('POST', `/api/cards/${CARD_ID}/memberships`, { userId });
 
@@ -253,10 +291,10 @@ describe('card activity emails', () => {
       await settleEmails(1);
 
       expect(sentEmails).to.have.lengthOf(1);
-      expect(emailTo(MEMBER_ID).subject).to.equal(`User ${ACTOR_ID} vous a assigné « Card »`);
-      expect(emailTo(MEMBER_ID).html).to.include('Voir la carte');
+      expect(emailTo(MEMBER_ID).subject).to.equal(`User ${ACTOR_ID} assigned you “Card”`);
+      expect(emailTo(MEMBER_ID).html).to.include('View card');
       expect(emailTo(MEMBER_ID).html).to.include(
-        'Vous recevez cet e-mail car une carte vous a été assignée dans Projects.',
+        'You are receiving this email because a card was assigned to you in Projects.',
       );
     });
 

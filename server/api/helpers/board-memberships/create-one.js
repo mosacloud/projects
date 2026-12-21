@@ -1,3 +1,5 @@
+const { resolveEmailLanguage, getEmailTexts } = require('../../../utils/email-texts');
+
 const valuesValidator = (value) => {
   if (!_.isPlainObject(value)) {
     return false;
@@ -89,18 +91,24 @@ module.exports = {
     });
 
     if (sails.hooks.smtp.isActive()) {
-      const subject = `Nouveau tableau partagé : ${values.board.name}`;
+      const language = resolveEmailLanguage(
+        values.user.language,
+        sails.config.custom.defaultLanguage,
+      );
+      const texts = getEmailTexts(language);
       const boardUrl = `${process.env.BASE_URL}/boards/${values.board.id}`;
-      const body =
-        `<p><strong>${inputs.actorUser.name} (${inputs.actorUser.email})</strong> vous a partagé le tableau suivant : ` +
-        `<strong>${values.board.name}</strong>.</p>`;
 
+      const subject = texts.boardShared.subject({ board: values.board.name });
       const html = sails.helpers.utils.buildEmailHtml.with({
         subject,
-        heading: 'Nouveau tableau partagé !',
-        body,
+        heading: texts.boardShared.heading,
+        body: texts.boardShared.body({
+          actor: `<strong>${_.escape(inputs.actorUser.name)} (${_.escape(inputs.actorUser.email)})</strong>`,
+          board: `<strong>${_.escape(values.board.name)}</strong>`,
+        }),
         buttonUrl: boardUrl,
-        buttonLabel: 'Ouvrir le tableau',
+        buttonLabel: texts.boardShared.button,
+        language,
       });
 
       await sails.helpers.utils.sendEmail.with({

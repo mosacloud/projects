@@ -115,6 +115,9 @@ Optional; see [Nodemailer SMTP docs](https://nodemailer.com/smtp/). Notification
 | `SMTP_PASSWORD`                | –       | SMTP auth password.                                                                        |
 | `SMTP_FROM`                    | –       | `From` header used on outgoing emails (e.g. `"Demo Demo" <demo@demo.demo>`).               |
 | `SMTP_TLS_REJECT_UNAUTHORIZED` | `true`  | Set to `false` to accept self-signed/unauthorized TLS certificates on the SMTP connection. |
+| `EMAIL_LOGO_IMG`               | built-in Mosa logo | Absolute `http(s)` URL of the logo at the top of notification emails (a PNG; email clients do not show SVG). Anything else is ignored with a warning. |
+
+Notification emails are written in English, French or Dutch, following the language the recipient chose in their account settings. Without one (or with a language that has no email texts), `DEFAULT_LANGUAGE` is used, and English if that is not set either.
 
 ### Webhooks, optional
 

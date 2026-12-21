@@ -46,4 +46,4 @@ const parseAppUrls = (env, onInvalid = () => {}) => {
   return appUrls;
 };
 
-module.exports = { APP_URL_ENV_KEYS, parseAppUrls };
+module.exports = { APP_URL_ENV_KEYS, isHttpUrl, parseAppUrls };
