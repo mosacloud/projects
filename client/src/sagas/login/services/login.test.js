@@ -187,6 +187,24 @@ describe('silent login', () => {
       expect(window.location.href).toBe('');
     });
 
+    test('does not redirect on a path that is not the login page', async () => {
+      setLocation({ pathname: '/unknown' });
+      withConfig({ oidc: oidc() });
+
+      await run(initializeLogin);
+
+      expect(window.location.href).toBe('');
+    });
+
+    test('still redirects on the login page with a trailing slash', async () => {
+      setLocation({ pathname: `${Paths.LOGIN}/` });
+      withConfig({ oidc: oidc() });
+
+      await run(initializeLogin);
+
+      expect(window.location.href).toContain('prompt=none');
+    });
+
     test('does not redirect after a logout', async () => {
       window.localStorage.setItem('silent-login-suppressed', 'true');
       withConfig({ oidc: oidc() });

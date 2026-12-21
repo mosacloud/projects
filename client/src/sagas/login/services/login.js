@@ -47,12 +47,12 @@ export function* initializeLogin() {
 
   yield put(actions.initializeLogin(config));
 
-  // initializeLogin also runs on the callback page, which must not start a new redirect.
+  // initializeLogin runs on every path of a logged-out visitor, but only the login page may start the attempt.
   if (
     config &&
     config.oidc &&
     config.oidc.isSilentLoginEnabled &&
-    !matchPaths(window.location.pathname, [Paths.OIDC_CALLBACK]) &&
+    matchPaths(window.location.pathname, [Paths.LOGIN]) &&
     claimSilentLoginAttempt()
   ) {
     try {
