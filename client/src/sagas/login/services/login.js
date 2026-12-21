@@ -162,6 +162,12 @@ export function* authenticateUsingOidcCallback() {
     return;
   }
 
+  // A logout in another tab may have happened while the code was being exchanged.
+  if (isSilent && isSilentLoginSuppressed()) {
+    yield put(actions.authenticateUsingOidc.silentFailure());
+    return;
+  }
+
   yield call(setAccessToken, accessToken);
   yield call(setIdToken, idToken);
   yield call(allowSilentLogin);

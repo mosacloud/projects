@@ -9,6 +9,7 @@ import {
 import api from '../../../api';
 import ActionTypes from '../../../constants/ActionTypes';
 import Paths from '../../../constants/Paths';
+import { setAccessToken } from '../../../utils/access-token-storage';
 
 jest.mock('nanoid', () => ({ nanoid: () => 'random-id' }));
 
@@ -343,6 +344,21 @@ describe('silent login', () => {
 
       expect(types(actions)).toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SUCCESS);
       expect(window.sessionStorage.getItem('oidc-silent')).toBeNull();
+    });
+
+    test('does not sign in when the user logs out in another tab while the code is being exchanged', async () => {
+      callbackWith('code=abc&state=state-1', { isSilent: true });
+      api.exchangeForAccessTokenUsingOidc.mockImplementation(async () => {
+        window.localStorage.setItem('silent-login-suppressed', 'true');
+        return { item: { accessToken: 'access', idToken: 'id' } };
+      });
+
+      const actions = await run(authenticateUsingOidcCallback);
+
+      expect(types(actions)).toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SILENT_FAILURE);
+      expect(types(actions)).not.toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SUCCESS);
+      expect(setAccessToken).not.toHaveBeenCalled();
+      expect(window.localStorage.getItem('silent-login-suppressed')).toBe('true');
     });
 
     test('does not sign in a silent response that arrives after the user logged out in another tab', async () => {
