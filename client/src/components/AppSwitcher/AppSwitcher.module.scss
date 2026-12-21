@@ -61,6 +61,8 @@ $mosa-ease: cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: $mosa-shadow-elev;
     z-index: 2000;
     animation: panelIn 150ms $mosa-ease both;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
 
     @media (max-width: 480px) {
       position: fixed;
@@ -69,9 +71,7 @@ $mosa-ease: cubic-bezier(0.4, 0, 0.2, 1);
       left: 1rem;
       width: auto;
       max-width: 312px;
-      max-height: calc(100vh - 76px);
       margin: 0 auto;
-      overflow-y: auto;
     }
 
     @media (prefers-reduced-motion: reduce) {
