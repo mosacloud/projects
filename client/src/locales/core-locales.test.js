@@ -22,10 +22,14 @@ const locales = { 'nl-NL': nlNL, 'fr-FR': frFR };
 const english = texts(enUS);
 
 describe('core translations', () => {
-  test.each(Object.keys(locales))('%s has a text for every English key', (language) => {
+  test.each(Object.keys(locales))('%s has a non-empty text for every English key', (language) => {
     const translated = texts(locales[language]);
 
-    expect(Object.keys(english).filter((key) => !(key in translated))).toEqual([]);
+    const missingOrBlank = Object.keys(english).filter(
+      (key) => typeof translated[key] !== 'string' || translated[key].trim() === '',
+    );
+
+    expect(missingOrBlank).toEqual([]);
   });
 
   test.each(Object.keys(locales))(
