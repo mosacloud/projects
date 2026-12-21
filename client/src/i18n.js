@@ -142,7 +142,10 @@ export const getEnabledLocales = (supportedLanguages) => {
     return mosaLocales;
   }
 
-  const enabledLanguages = supportedLanguages.map(resolveLanguage);
+  const mosaCodes = mosaLocales.map(({ language }) => language);
+  const enabledLanguages = supportedLanguages.map((language) =>
+    getClosestLanguage(mosaCodes, language),
+  );
 
   return mosaLocales.filter((locale) => enabledLanguages.includes(locale.language));
 };
