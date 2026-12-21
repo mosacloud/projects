@@ -280,8 +280,24 @@ describe('comment mentions', () => {
       );
       expect(mentionEmail.html).to.not.include('<b>here</b>');
       expect(mentionEmail.html).to.not.include(`(${MEMBER_ID})`);
+      expect(mentionEmail.text).to.include(`Look <b>here</b> @User ${MEMBER_ID}\nthanks`);
+      expect(mentionEmail.text).not.to.include(`(${MEMBER_ID})`);
 
       expect(emailTo(SUBSCRIBER_ID).subject).to.equal(`User ${AUTHOR_ID} commented on “Card”`);
+    });
+
+    it('writes the mention email in the language of the mentioned user', async () => {
+      await User.updateOne({ id: MEMBER_ID }).set({ language: 'nl-NL' });
+
+      try {
+        await createComment(`Hi ${mention(MEMBER_ID)}`);
+        await waitForEmails(2);
+
+        expect(emailTo(MEMBER_ID).subject).to.equal(`User ${AUTHOR_ID} heeft je genoemd in “Card”`);
+        expect(emailTo(SUBSCRIBER_ID).subject).to.equal(`User ${AUTHOR_ID} commented on “Card”`);
+      } finally {
+        await User.updateOne({ id: MEMBER_ID }).set({ language: null });
+      }
     });
 
     it('explains in the footer why each email was sent, with a link to the settings', async () => {

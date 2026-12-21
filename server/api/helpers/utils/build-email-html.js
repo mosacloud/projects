@@ -10,7 +10,8 @@ module.exports = {
       type: 'string',
       required: true,
     },
-    // The only HTML input: the caller escapes what it puts in it. Everything else is plain text.
+    // The only HTML input: the caller escapes what it puts in it, and only `<p>`, `<strong>` and
+    // `<br>` survive in the plain-text version. Everything else is plain text.
     body: {
       type: 'string',
       required: true,
@@ -60,7 +61,7 @@ module.exports = {
     const footerReasonHtml = inputs.footerReason
       ? `<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:13px;line-height:1.5;color:#666666;">
           ${_.escape(inputs.footerReason)}<br />
-          <a href="${baseUrl}/?modal=user-settings" style="color:#0443F2;text-decoration:underline;">${texts.manageNotifications}</a>
+          <a href="${_.escape(baseUrl)}/?modal=user-settings" style="color:#0443F2;text-decoration:underline;">${texts.manageNotifications}</a>
         </p>`
       : '';
 
@@ -105,7 +106,7 @@ module.exports = {
           <!-- Logo -->
           <tr>
             <td align="center" style="padding:40px 32px;">
-              <a href="${baseUrl}" style="text-decoration:none;">
+              <a href="${_.escape(baseUrl)}" style="text-decoration:none;">
                 <table role="presentation" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="vertical-align:middle;">
