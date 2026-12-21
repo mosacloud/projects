@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import PropTypes from 'prop-types';
 import { Button } from '@gouvfr-lasuite/cunningham-react';
 import { Icon, LaGaufreV2, LanguagePicker, UserMenu } from '@gouvfr-lasuite/ui-kit';
+// eslint-disable-next-line import/no-unresolved -- subpath export
+import { GearRounded } from '@gouvfr-lasuite/ui-kit/icons';
 import { LagaufreButton } from '../../ui/LaGaufreButton/LaGaufreButton.tsx';
 
 import { getClosestLanguage, getEnabledLocales } from '../../i18n';
@@ -86,12 +88,18 @@ const HeaderRight = React.memo(
               />
             </NotificationsPopover>
 
+            <Button
+              variant="tertiary"
+              icon={<GearRounded />}
+              aria-label={t('common.settings')}
+              onClick={() => onSettingsClick()}
+            />
+
             {!isGovTheme && <AppSwitcher appUrls={appUrls} />}
 
             <UserMenu
               user={menuUser}
-              settingsCTA={onSettingsClick}
-              logout={onLogout}
+              logout={() => onLogout()}
               withMobileView={false}
               actions={
                 languages.length > 1 ? (

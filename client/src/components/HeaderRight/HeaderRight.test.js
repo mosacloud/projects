@@ -2,7 +2,7 @@ jest.mock('@fontsource/poppins/600.css', () => ({}), { virtual: true });
 jest.mock('@fontsource/poppins/700.css', () => ({}), { virtual: true });
 
 // The ui-kit UserMenu itself is not under test: this stand-in shows what HeaderRight hands it,
-// so the user mapping and the settings/logout callbacks can be checked.
+// so the user mapping and the logout callback can be checked.
 jest.mock('@gouvfr-lasuite/ui-kit', () => ({
   Icon: () => null,
   LaGaufreV2: () => null,
@@ -22,13 +22,10 @@ jest.mock('@gouvfr-lasuite/ui-kit', () => ({
     </div>
   ),
   UserMenu: ({ user, settingsCTA, logout, actions }) => (
-    <div data-testid="user-menu">
+    <div data-testid="user-menu" data-has-settings={String(!!settingsCTA)}>
       <span data-testid="user-name">{user.full_name}</span>
       <span data-testid="user-email">{user.email}</span>
       <span data-testid="user-picture">{user.picture}</span>
-      <button type="button" onClick={settingsCTA}>
-        settings
-      </button>
       <button type="button" onClick={logout}>
         logout
       </button>
@@ -37,6 +34,8 @@ jest.mock('@gouvfr-lasuite/ui-kit', () => ({
   ),
   /* eslint-enable react/prop-types */
 }));
+// Jest cannot resolve this subpath.
+jest.mock('@gouvfr-lasuite/ui-kit/icons', () => ({ GearRounded: () => null }), { virtual: true });
 jest.mock('../../ui/LaGaufreButton/LaGaufreButton.tsx', () => ({ LagaufreButton: () => null }));
 jest.mock('../../steps/NotificationsStep', () => () => null);
 jest.mock(
@@ -152,17 +151,28 @@ describe('HeaderRight user menu', () => {
     expect(text('user-email')).toBe('ada@example.com');
   });
 
-  test('opens the settings and logs out through the menu', async () => {
+  test('opens the settings from the header button, not from the user menu', async () => {
     const onSettingsClick = jest.fn();
-    const onLogout = jest.fn();
-    await renderHeaderRight({ currentUser: user, onSettingsClick, onLogout });
+    await renderHeaderRight({ currentUser: user, onSettingsClick });
 
-    await click('settings');
+    await act(async () => {
+      container.querySelector('button[aria-label="Settings"]').click();
+    });
+
+    // Without the click event, which must not end up in the Redux action.
     expect(onSettingsClick).toHaveBeenCalledTimes(1);
-    expect(onLogout).not.toHaveBeenCalled();
+    expect(onSettingsClick).toHaveBeenCalledWith();
+    expect(container.querySelector('[data-testid="user-menu"]').dataset.hasSettings).toBe('false');
+  });
+
+  test('logs out through the menu', async () => {
+    const onLogout = jest.fn();
+    await renderHeaderRight({ currentUser: user, onLogout });
 
     await click('logout');
+
     expect(onLogout).toHaveBeenCalledTimes(1);
+    expect(onLogout).toHaveBeenCalledWith();
   });
 
   test('shows a login button instead of the menu when signed out', async () => {
