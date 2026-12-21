@@ -140,4 +140,28 @@ describe('board share email', () => {
     expect(email.text).to.include('Ann <b>Actor</b> (board-share-4300001@example.net)');
     expect(email.text).to.include('R&D <Team>');
   });
+
+  it('still adds the member when the email cannot be built', async () => {
+    const original = sails.helpers.utils.buildEmailHtml;
+    sails.helpers.utils.buildEmailHtml = {
+      with: () => {
+        throw new Error('template broke');
+      },
+    };
+
+    try {
+      const response = await fetch(`${BASE_URL}/api/boards/${BOARD_ID}/memberships`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: RECIPIENT_ID, role: 'viewer' }),
+      });
+
+      expect(response.status).to.equal(200);
+    } finally {
+      sails.helpers.utils.buildEmailHtml = original;
+    }
+
+    expect(sentEmails).to.have.lengthOf(0);
+    expect(await BoardMembership.count({ boardId: BOARD_ID, userId: RECIPIENT_ID })).to.equal(1);
+  });
 });

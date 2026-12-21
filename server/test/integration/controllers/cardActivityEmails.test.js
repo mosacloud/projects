@@ -283,6 +283,38 @@ describe('card activity emails', () => {
     });
   });
 
+  describe('an email that cannot be built', () => {
+    let originalBuildEmailHtml;
+    let unhandled;
+    const onUnhandled = (reason) => unhandled.push(reason);
+
+    beforeEach(() => {
+      unhandled = [];
+      process.on('unhandledRejection', onUnhandled);
+      originalBuildEmailHtml = sails.helpers.utils.buildEmailHtml;
+      sails.helpers.utils.buildEmailHtml = {
+        with: () => {
+          throw new Error('template broke');
+        },
+      };
+    });
+
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandled);
+      sails.helpers.utils.buildEmailHtml = originalBuildEmailHtml;
+    });
+
+    it('is logged and leaves the request and the notification alone', async () => {
+      await updateCard({ listId: TO_LIST_ID, position: 65535 });
+
+      await settleEmails(1);
+
+      expect(sentEmails).to.have.lengthOf(0);
+      expect(unhandled).to.have.lengthOf(0);
+      expect(await Notification.count({ cardId: CARD_ID, userId: SUBSCRIBER_ID })).to.equal(1);
+    });
+  });
+
   describe('assigning a card', () => {
     const assign = (userId) => request('POST', `/api/cards/${CARD_ID}/memberships`, { userId });
 

@@ -184,7 +184,9 @@ module.exports = {
         inputs.actorUser,
         notifiableUser,
         inputs.isCardSubscriber,
-      );
+      ).catch((error) => {
+        sails.log.error(`Failed to send notification email: ${error.stack || error}`);
+      });
     }
 
     sails.helpers.utils.sendWebhooks.with({
