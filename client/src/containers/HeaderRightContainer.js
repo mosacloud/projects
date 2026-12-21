@@ -26,7 +26,7 @@ const mapDispatchToProps = (dispatch) =>
       onLanguageUpdate: entryActions.updateCurrentUserLanguage,
       onSettingsClick: entryActions.openUserSettingsModal,
       onLogin: entryActions.authenticateUsingOidc,
-      onLogout: entryActions.logout,
+      onLogout: () => entryActions.logout(),
     },
     dispatch,
   );

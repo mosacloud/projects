@@ -99,7 +99,7 @@ const HeaderRight = React.memo(
 
             <UserMenu
               user={menuUser}
-              logout={() => onLogout()}
+              logout={onLogout}
               withMobileView={false}
               actions={
                 languages.length > 1 ? (

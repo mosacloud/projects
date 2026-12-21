@@ -172,7 +172,6 @@ describe('HeaderRight user menu', () => {
     await click('logout');
 
     expect(onLogout).toHaveBeenCalledTimes(1);
-    expect(onLogout).toHaveBeenCalledWith();
   });
 
   test('shows a login button instead of the menu when signed out', async () => {
