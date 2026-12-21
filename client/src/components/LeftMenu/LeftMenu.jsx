@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { Button, Select } from '@gouvfr-lasuite/cunningham-react';
 import { Icon } from '@gouvfr-lasuite/ui-kit';
+// eslint-disable-next-line import/no-unresolved -- subpath export
+import { GearRounded } from '@gouvfr-lasuite/ui-kit/icons';
 
 import usePopup from '../../lib/popup/use-popup';
 import BoardListItemContainer from '../../containers/BoardListItemContainer';
@@ -142,7 +144,7 @@ const LeftMenu = React.memo(
               onClick={handleProjectSettingsClick}
               color="neutral"
               variant="tertiary"
-              icon={<Icon name="settings" type="outlined" />}
+              icon={<GearRounded />}
               size="medium"
             />
           )}
