@@ -10,8 +10,8 @@ export const LagaufreButton = ({ apiUrl, widgetPath }: { apiUrl: string, widgetP
   const [isWidgetInitialized, setIsWidgetInitialized] = useState(false)
   const buttonRef = useRef<ButtonElement>(null);
 
-  const label: string = t("Other services...");
-  const closeLabel: string = t("Close the menu");
+  const label: string = t("common.otherServices");
+  const closeLabel: string = t("action.closeMenu");
 
   // Initialize widget on component mount
   useEffect(() => {

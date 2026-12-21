@@ -130,7 +130,7 @@ const Core = React.memo(
                   setLeftPanelOpen(false);
                 }
               }}
-              aria-label="close menu"
+              aria-label={t('action.closeMenu')}
             />
 
             {currentModal === ModalTypes.USER_SETTINGS && <UserSettingsModalContainer />}

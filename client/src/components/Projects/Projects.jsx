@@ -58,7 +58,7 @@ const Projects = React.memo(({ currentUser, items, canAdd, onAdd }) => {
               />
               {canAdd && (
                 <>
-                  ou <Button onClick={onAdd}>{t('action.createProject')}</Button>
+                  {t('common.or')} <Button onClick={onAdd}>{t('action.createProject')}</Button>
                 </>
               )}
             </div>

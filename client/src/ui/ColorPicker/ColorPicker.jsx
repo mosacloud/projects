@@ -5,13 +5,13 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { Button } from '@gouvfr-lasuite/cunningham-react';
 import { Icon } from '@gouvfr-lasuite/ui-kit';
-// import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import globalStyles from '../../assets/styles/styles.module.scss';
 import styles from './ColorPicker.module.scss';
 
 const ColorPicker = React.memo(({ current, onChange, colors, allowDeletion }) => {
-  // const { t } = useTranslation();
+  const [t] = useTranslation();
   return (
     <>
       <div className={styles.colorButtons}>
@@ -34,7 +34,7 @@ const ColorPicker = React.memo(({ current, onChange, colors, allowDeletion }) =>
       </div>
       {current && allowDeletion && (
         <Button color="brand" variant="tertiary" onClick={onChange}>
-          Retirer la couleur
+          {t('action.removeColor')}
         </Button>
       )}
     </>
