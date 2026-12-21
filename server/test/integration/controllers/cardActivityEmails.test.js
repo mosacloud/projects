@@ -265,6 +265,7 @@ describe('card activity emails', () => {
       expect(email.subject).to.equal(`User ${ACTOR_ID} vous a assigné « Card »`);
       expect(email.html).to.include('<html lang="fr">');
       expect(email.html).to.include('Voir la carte');
+      expect(email.text).to.include('Voir la carte [');
     });
 
     it('writes in Dutch for a user who chose Dutch', async () => {
@@ -293,6 +294,8 @@ describe('card activity emails', () => {
       expect(sentEmails).to.have.lengthOf(1);
       expect(emailTo(MEMBER_ID).subject).to.equal(`User ${ACTOR_ID} assigned you “Card”`);
       expect(emailTo(MEMBER_ID).html).to.include('View card');
+      expect(emailTo(MEMBER_ID).text).to.include(`View card [${BASE_URL}/cards/${CARD_ID}]`);
+      expect(emailTo(MEMBER_ID).text).not.to.include('<');
       expect(emailTo(MEMBER_ID).html).to.include(
         'You are receiving this email because a card was assigned to you in Projects.',
       );

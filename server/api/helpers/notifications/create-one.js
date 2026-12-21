@@ -95,8 +95,7 @@ const buildAndSendEmail = async (
   }
 
   const subject = template.subject({ actor: actorUser.name, card: card.name });
-  const html = sails.helpers.utils.buildEmailHtml.with({
-    subject,
+  const content = {
     heading: template.heading,
     body: template.body({
       ...extraParams,
@@ -108,12 +107,13 @@ const buildAndSendEmail = async (
     buttonLabel: texts.viewCard,
     footerReason: reason(sails.config.custom.serviceName),
     language,
-  });
+  };
 
   await sails.helpers.utils.sendEmail.with({
     to: notifiableUser.email,
     subject,
-    html,
+    html: sails.helpers.utils.buildEmailHtml.with({ ...content, subject }),
+    text: sails.helpers.utils.buildEmailText.with(content),
   });
 };
 

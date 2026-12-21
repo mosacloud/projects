@@ -10,6 +10,7 @@ module.exports = {
       type: 'string',
       required: true,
     },
+    // The only HTML input: the caller escapes what it puts in it. Everything else is plain text.
     body: {
       type: 'string',
       required: true,
@@ -47,8 +48,8 @@ module.exports = {
       ? `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:32px auto 0;">
           <tr>
             <td style="background-color:#0443F2;border-radius:4px;height:40px;">
-              <a href="${inputs.buttonUrl}" style="display:inline-block;height:40px;line-height:40px;padding:0 20px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:500;">
-                &#8599;&nbsp;&nbsp;${buttonLabel}
+              <a href="${_.escape(inputs.buttonUrl)}" style="display:inline-block;height:40px;line-height:40px;padding:0 20px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:500;">
+                &#8599;&nbsp;&nbsp;${_.escape(buttonLabel)}
               </a>
             </td>
           </tr>
@@ -58,7 +59,7 @@ module.exports = {
     // `?modal=user-settings` makes the app open the profile modal.
     const footerReasonHtml = inputs.footerReason
       ? `<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:13px;line-height:1.5;color:#666666;">
-          ${inputs.footerReason}<br />
+          ${_.escape(inputs.footerReason)}<br />
           <a href="${baseUrl}/?modal=user-settings" style="color:#0443F2;text-decoration:underline;">${texts.manageNotifications}</a>
         </p>`
       : '';
@@ -77,7 +78,7 @@ module.exports = {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${inputs.subject}</title>
+  <title>${_.escape(inputs.subject)}</title>
   <style>
     @media only screen and (max-width: 620px) {
       .email-outer { padding: 16px 0 !important; }
@@ -87,7 +88,7 @@ module.exports = {
 </head>
 <body style="margin:0;padding:0;background-color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;">
   <!-- Preview text -->
-  <div style="display:none;max-height:0;overflow:hidden;">${inputs.subject}</div>
+  <div style="display:none;max-height:0;overflow:hidden;">${_.escape(inputs.subject)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f3f4f6;">
     <tr>
       <td align="center" class="email-outer" style="padding:32px 16px;">
@@ -127,7 +128,7 @@ module.exports = {
                           <span style="font-size:16px;color:#0443F2;">&#9432;</span>
                         </td>
                         <td style="vertical-align:middle;">
-                          <span style="font-size:14px;color:#0443F2;font-weight:500;">${inputs.heading}</span>
+                          <span style="font-size:14px;color:#0443F2;font-weight:500;">${_.escape(inputs.heading)}</span>
                         </td>
                       </tr>
                     </table>

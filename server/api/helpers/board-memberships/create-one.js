@@ -99,8 +99,7 @@ module.exports = {
       const boardUrl = `${process.env.BASE_URL}/boards/${values.board.id}`;
 
       const subject = texts.boardShared.subject({ board: values.board.name });
-      const html = sails.helpers.utils.buildEmailHtml.with({
-        subject,
+      const content = {
         heading: texts.boardShared.heading,
         body: texts.boardShared.body({
           actor: `<strong>${_.escape(inputs.actorUser.name)} (${_.escape(inputs.actorUser.email)})</strong>`,
@@ -109,12 +108,13 @@ module.exports = {
         buttonUrl: boardUrl,
         buttonLabel: texts.boardShared.button,
         language,
-      });
+      };
 
       await sails.helpers.utils.sendEmail.with({
         to: values.user.email,
         subject,
-        html,
+        html: sails.helpers.utils.buildEmailHtml.with({ ...content, subject }),
+        text: sails.helpers.utils.buildEmailText.with(content),
       });
     }
 
