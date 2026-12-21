@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
-// import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import { Spinner } from '@gouvfr-lasuite/ui-kit';
 import { ActivityTypes } from '../../../constants/Enums';
@@ -26,7 +26,7 @@ const Activities = React.memo(
     onCommentUpdate,
     onCommentDelete,
   }) => {
-    // const [t] = useTranslation();
+    const [t] = useTranslation();
 
     const currentUserId = useMemo(
       () => boardMemberships.find((membership) => membership.user.isCurrent)?.user.id,
@@ -105,7 +105,7 @@ const Activities = React.memo(
         ) : (
           !isAllFetched && (
             <button type="button" onClick={onFetch} className={styles.loadMore}>
-              Load more
+              {t('action.loadMore')}
             </button>
           )
         )}

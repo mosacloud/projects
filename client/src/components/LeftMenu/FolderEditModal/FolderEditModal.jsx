@@ -1,9 +1,11 @@
 import { useEffect, useCallback } from 'react';
 import { Modal, Button, Input } from '@gouvfr-lasuite/cunningham-react';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 import { useForm } from '../../../hooks';
 
 function FolderEditModal({ initialData, isOpen, onClose, onSubmit }) {
+  const [t] = useTranslation();
   const [data, handleFieldChange, setData] = useForm({
     name: '',
     ...initialData,
@@ -40,19 +42,19 @@ function FolderEditModal({ initialData, isOpen, onClose, onSubmit }) {
       rightActions={
         <>
           <Button color="brand" variant="tertiary" onClick={onClose}>
-            Annuler
+            {t('action.cancel')}
           </Button>
           <Button color="brand" variant="primary" type="submit" form="folder-create-modal-form">
-            {data.id ? 'Renommer' : 'Créer'}
+            {data.id ? t('action.rename') : t('action.create')}
           </Button>
         </>
       }
-      title={data.id ? 'Renommer le dossier' : 'Créer un dossier'}
+      title={data.id ? t('common.renameFolder_title') : t('common.createFolder_title')}
     >
       <form id="folder-create-modal-form" onSubmit={handleSubmit}>
         <Input
           name="name"
-          label={data.id ? 'Nom du dossier' : 'Nom du nouveau dossier'}
+          label={data.id ? t('common.folderName') : t('common.newFolderName')}
           value={data.name}
           required
           onChange={handleFieldChange}

@@ -54,6 +54,8 @@ export default {
       areYouSureYouWantToLeaveProject: 'Êtes-vous sûr de vouloir quitter ce projet ?',
       areYouSureYouWantToRemoveThisManagerFromProject:
         'Êtes-vous sûr de vouloir supprimer ce gestionnaire du projet ?',
+      areYouSureYouWantToRemoveThisMemberFromBoard:
+        'Êtes-vous sûr de vouloir retirer ce membre du tableau ?',
       areYouSureYouWantToRemoveThisMemberFromProject:
         'Êtes-vous sûr de vouloir supprimer ce membre du projet ?',
       attachment: 'Pièce jointe',
@@ -75,6 +77,11 @@ export default {
       commentsAndActivities: 'Commentaires & activité',
       copy_inline: 'copie',
       createBoard_title: 'Créer un tableau',
+      createFolder_title: 'Créer un dossier',
+      renameFolder_title: 'Renommer le dossier',
+      folderName: 'Nom du dossier',
+      newFolderName: 'Nom du nouveau dossier',
+      otherServices: 'Autres services...',
       createLabel_title: 'Créer une étiquette',
       createNewOneOrSelectExistingOne:
         'Créez-en un nouveau ou sélectionnez<br />un existant depuis le menu.',
@@ -171,6 +178,7 @@ export default {
       openBoard_title: 'Ouvrir le tableau',
       optional_inline: 'optionnel',
       organization: 'Organisation',
+      or: 'ou',
       orChooseTemplateBoard: 'Ou choisissez un tableau pré-défini :',
       owner: 'Propriétaire',
       permissions_title: 'Permissions',
@@ -267,6 +275,11 @@ export default {
       addToFavorites: 'Ajouter aux favoris',
       addUser: 'Ajouter un utilisateur',
       copyLink_title: 'Copier le lien de la tâche',
+      cancel: 'Annuler',
+      close: 'Fermer',
+      closeMenu: 'Fermer le menu',
+      loadMore: 'Charger plus',
+      editDescription: 'Modifier la description',
       create: 'Créer',
       createBoard: 'Créer un tableau',
       createFile: 'Créer un fichier',
@@ -294,6 +307,7 @@ export default {
       duplicate: 'Dupliquer',
       duplicateCard_title: 'Dupliquer la carte',
       edit: 'Modifier',
+      editColor_title: 'Modifier la couleur',
       editDueDate_title: "Modifier la date d'échéance",
       editDescription_title: 'Modifier la description',
       editEmail_title: "Modifier l'e-mail",
@@ -328,6 +342,7 @@ export default {
       newBoard: 'Nouveau tableau',
       newCard: 'Nouvelle carte',
       remove: 'Supprimer',
+      removeColor: 'Supprimer la couleur',
       removeBackground: "Supprimer l'arrière-plan",
       removeCover_title: 'Supprimer la couverture',
       removeFromBoard: 'Supprimer le tableau',
@@ -362,6 +377,7 @@ export default {
       success_text: 'Merci pour votre message.',
       success_text2:
         "En cas de questions, nous vous répondrons dans les meilleurs délais sur l'email renseigné.",
+      close_label: 'Fermer',
     },
   },
 };

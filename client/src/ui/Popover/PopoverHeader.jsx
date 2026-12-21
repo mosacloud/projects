@@ -1,10 +1,12 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 // import * as RadixPopover from '@radix-ui/react-popover';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@gouvfr-lasuite/ui-kit';
 import styles from './PopoverHeader.module.scss';
 
 function PopoverHeader({ title, onBack, onClose }) {
+  const [t] = useTranslation();
   // hideCloseButton
   return (
     <div className={styles.popoverHeader}>
@@ -21,7 +23,7 @@ function PopoverHeader({ title, onBack, onClose }) {
           <button
             type="button"
             className={styles.popoverClose}
-            aria-label="Close"
+            aria-label={t('action.close')}
             onClick={onClose}
           >
             <Icon name="close" size="small" />
