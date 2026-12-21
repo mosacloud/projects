@@ -15,7 +15,9 @@ export default function* coreSaga() {
   yield apply(socket, socket.connect);
   yield fork(services.initializeCore);
 
-  yield take(ActionTypes.LOGOUT);
+  const {
+    payload: { invalidateAccessToken },
+  } = yield take(ActionTypes.LOGOUT);
 
   const oidcConfig = yield select(selectors.selectOidcConfig);
 
@@ -23,7 +25,8 @@ export default function* coreSaga() {
   const idToken = yield call(getIdToken);
   yield call(removeIdToken);
 
-  if (oidcConfig && oidcConfig.endSessionUrl) {
+  // Only a logout the user asked for ends the provider session; a forced one must not log the user out of the other apps.
+  if (invalidateAccessToken && oidcConfig && oidcConfig.endSessionUrl) {
     const state = nanoid();
 
     let logoutUrl = oidcConfig.endSessionUrl;

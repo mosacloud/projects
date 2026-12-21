@@ -17,11 +17,11 @@ jest.mock('../../selectors', () => ({
 
 const END_SESSION_URL = 'https://idp.example/logout?client_id=app';
 
-const logOut = async (oidc) => {
+const logOut = async (oidc, invalidateAccessToken = true) => {
   const channel = stdChannel();
   const task = runSaga({ channel, dispatch: () => {}, getState: () => ({ oidc }) }, coreSaga);
 
-  channel.put({ type: ActionTypes.LOGOUT });
+  channel.put({ type: ActionTypes.LOGOUT, payload: { invalidateAccessToken } });
   await task.toPromise();
 };
 
@@ -60,6 +60,15 @@ describe('coreSaga logout redirect', () => {
     setIdToken('the-id-token');
 
     await logOut({});
+
+    expect(window.location.href).toBe('/login');
+    expect(window.localStorage.getItem('oidc-id-token')).toBeNull();
+  });
+
+  test('does not end the provider session when the logout was forced', async () => {
+    setIdToken('the-id-token');
+
+    await logOut({ endSessionUrl: END_SESSION_URL }, false);
 
     expect(window.location.href).toBe('/login');
     expect(window.localStorage.getItem('oidc-id-token')).toBeNull();

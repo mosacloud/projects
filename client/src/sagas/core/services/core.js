@@ -107,7 +107,7 @@ export function* logout(invalidateAccessToken = true) {
     } catch (error) {} // eslint-disable-line no-empty
   }
 
-  yield put(actions.logout()); // TODO: next url
+  yield put(actions.logout(invalidateAccessToken)); // TODO: next url
 }
 
 export default {
