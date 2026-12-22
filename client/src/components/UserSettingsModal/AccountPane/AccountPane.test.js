@@ -106,4 +106,11 @@ describe('AccountPane language select', () => {
 
     expect(select.dataset.default).toBe('en-US');
   });
+
+  test('shows the language in use when the instance default is not offered', async () => {
+    await i18n.changeLanguage('de-DE');
+    const select = await renderAccountPane({ defaultLanguage: 'de-DE' });
+
+    expect(select.dataset.default).toBe('en-US');
+  });
 });

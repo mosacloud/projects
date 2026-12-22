@@ -34,7 +34,8 @@ const AccountPane = React.memo(
     const offeredLanguages = mosaLocales.map((locale) => locale.language);
     const selectedLanguage =
       getClosestLanguage(offeredLanguages, language || defaultLanguage) ||
-      (language && getClosestLanguage(offeredLanguages, i18n.resolvedLanguage)) ||
+      ((language || defaultLanguage) &&
+        getClosestLanguage(offeredLanguages, i18n.resolvedLanguage)) ||
       'auto';
 
     const handleLanguageChange = useCallback(
