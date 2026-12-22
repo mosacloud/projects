@@ -166,9 +166,9 @@ module.exports.custom = {
     console.warn(`${envKey} is ignored: it is not a valid http(s) URL`),
   ),
 
-  emailLogoUrl: parseEmailLogoUrl(process.env, (envKey) =>
+  emailLogoUrl: parseEmailLogoUrl(process.env, (message) =>
     // eslint-disable-next-line no-console
-    console.warn(`${envKey} is ignored: it is not a valid http(s) URL`),
+    console.warn(message),
   ),
 
   // When set, enables org mode: users are auto-assigned as manager of the project matching
