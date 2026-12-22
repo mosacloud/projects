@@ -7,6 +7,7 @@ import selectors from '../../../selectors';
 import actions from '../../../actions';
 import api from '../../../api';
 import { setAccessToken } from '../../../utils/access-token-storage';
+import { suppressSilentLogin } from '../../../utils/silent-login';
 
 export function* createUser(data) {
   yield put(actions.createUser(data));
@@ -223,6 +224,7 @@ export function* handleUserDelete(user) {
   const currentUserId = yield select(selectors.selectCurrentUserId);
 
   if (user.id === currentUserId) {
+    yield call(suppressSilentLogin);
     yield call(logout, false);
     return;
   }

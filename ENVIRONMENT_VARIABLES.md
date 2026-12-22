@@ -100,6 +100,7 @@ To scale out you must **also** move file storage off local disk to [S3](#object-
 | `OIDC_IGNORE_ROLES`                 | `false`                 | Set to `true` to ignore roles from the provider.                                                 |
 | `OIDC_ENFORCED`                     | `false`                 | Set to `true` to require OIDC login (disables other login methods).                              |
 | `OIDC_POST_LOGOUT_REDIRECT_URI`     | `BASE_URL`              | Where the provider redirects the user after logout.                                              |
+| `FRONTEND_SILENT_LOGIN_ENABLED`     | `false`                 | Set to `true` (also `yes`, `y` or `1`, like the Django apps) to sign in, without a click, a user who already has a provider session (`prompt=none` on the login page). Requires a provider that supports `prompt=none` and an end-session endpoint; ignored otherwise. |
 
 ### Email notifications (SMTP)
 

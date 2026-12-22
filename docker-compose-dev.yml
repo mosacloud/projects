@@ -41,6 +41,7 @@ services:
       # - OIDC_USERNAME_ATTRIBUTE=preferred_username
       # - OIDC_ROLES_ATTRIBUTE=groups
       # - OIDC_POST_LOGOUT_REDIRECT_URI=http://localhost:3000/custom-logout-page
+      # - FRONTEND_SILENT_LOGIN_ENABLED=true
 
       ### Object storage (S3)
       # - S3_ENDPOINT=

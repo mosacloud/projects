@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Silent login for visitors with an SSO session (`FRONTEND_SILENT_LOGIN_ENABLED`, off by default)
+
 ### Changed
 
 - Make the gov branding opt-in via `THEME`

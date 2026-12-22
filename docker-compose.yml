@@ -49,6 +49,7 @@ services:
       # - OIDC_USERNAME_ATTRIBUTE=preferred_username
       # - OIDC_ROLES_ATTRIBUTE=groups
       # - OIDC_POST_LOGOUT_REDIRECT_URI=http://localhost:3000/custom-logout-page
+      # - FRONTEND_SILENT_LOGIN_ENABLED=true
 
       # Enables "org mode": users are auto-assigned as manager of the project
       # matching the value of this OIDC claim. Leave unset for free mode.

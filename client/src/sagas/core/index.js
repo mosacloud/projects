@@ -5,7 +5,7 @@ import watchers from './watchers';
 import services from './services';
 import selectors from '../../selectors';
 import { socket } from '../../api';
-import { getIdToken } from '../../utils/access-token-storage';
+import { getIdToken, removeIdToken } from '../../utils/access-token-storage';
 import ActionTypes from '../../constants/ActionTypes';
 import Paths from '../../constants/Paths';
 
@@ -15,12 +15,18 @@ export default function* coreSaga() {
   yield apply(socket, socket.connect);
   yield fork(services.initializeCore);
 
-  yield take(ActionTypes.LOGOUT);
+  const {
+    payload: { invalidateAccessToken },
+  } = yield take(ActionTypes.LOGOUT);
 
   const oidcConfig = yield select(selectors.selectOidcConfig);
 
-  if (oidcConfig && oidcConfig.endSessionUrl) {
-    const idToken = yield call(getIdToken);
+  // Read here and not in services.logout: the provider needs it as id_token_hint to end its session.
+  const idToken = yield call(getIdToken);
+  yield call(removeIdToken);
+
+  // Only a logout the user asked for ends the provider session; a forced one must not log the user out of the other apps.
+  if (invalidateAccessToken && oidcConfig && oidcConfig.endSessionUrl) {
     const state = nanoid();
 
     let logoutUrl = oidcConfig.endSessionUrl;

@@ -17,6 +17,9 @@ const { parseAppUrls } = require('../utils/app-urls');
 
 const parsedBasedUrl = new URL(process.env.BASE_URL || 'http://localhost:3000');
 
+// Same spellings as the Django apps, whose templates set FRONTEND_SILENT_LOGIN_ENABLED=True.
+const parseBoolean = (value) => ['true', 'yes', 'y', '1'].includes(`${value}`.toLowerCase());
+
 const ThemeLinkSchema = z.object({
   label: z.string().min(1),
   href: z.string().min(1),
@@ -196,6 +199,7 @@ module.exports.custom = {
   oidcIgnoreUsername: process.env.OIDC_IGNORE_USERNAME === 'true',
   oidcIgnoreRoles: process.env.OIDC_IGNORE_ROLES === 'true',
   oidcEnforced: process.env.OIDC_ENFORCED === 'true',
+  frontendSilentLoginEnabled: parseBoolean(process.env.FRONTEND_SILENT_LOGIN_ENABLED),
   oidcPostLogoutRedirectUri: process.env.OIDC_POST_LOGOUT_REDIRECT_URI || process.env.BASE_URL,
 
   // TODO: move client base url to environment variable?
