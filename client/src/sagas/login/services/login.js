@@ -139,7 +139,7 @@ export function* authenticateUsingOidcCallback() {
   }
 
   if (params.get('error') !== null) {
-    // Like the other apps, any failure of a silent attempt just leaves the user on the login page.
+    // Like the other apps, an error response to a silent attempt just leaves the user on the login page.
     if (isSilent) {
       yield put(actions.authenticateUsingOidc.silentFailure());
       return;

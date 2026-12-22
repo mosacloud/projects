@@ -416,6 +416,16 @@ describe('silent login', () => {
       expect(api.exchangeForAccessTokenUsingOidc).not.toHaveBeenCalled();
     });
 
+    test('shows the error when the code exchange of a silent attempt fails', async () => {
+      callbackWith('code=abc&state=state-1', { isSilent: true });
+      api.exchangeForAccessTokenUsingOidc.mockRejectedValue(new Error('exchange failed'));
+
+      const actions = await run(authenticateUsingOidcCallback);
+
+      expect(types(actions)).toContain(ActionTypes.USING_OIDC_AUTHENTICATE__FAILURE);
+      expect(types(actions)).not.toContain(ActionTypes.USING_OIDC_AUTHENTICATE__SILENT_FAILURE);
+    });
+
     test('does not start another redirect after a silent login_required', async () => {
       callbackWith('error=login_required&state=state-1', { isSilent: true });
 
