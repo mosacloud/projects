@@ -131,24 +131,9 @@ export const getClosestLanguage = (available, language) => {
   return available.find((code) => code.split('-')[0].toLowerCase() === languagePart);
 };
 
-// The locales a user may pick: the Mosa languages, limited to `supportedLanguages` (server
-// config) when that is set.
-export const getEnabledLocales = (supportedLanguages) => {
-  const mosaLocales = locales.filter((locale) =>
-    MOSA_LANGUAGES.some(({ value }) => value === locale.language),
-  );
-
-  if (!supportedLanguages) {
-    return mosaLocales;
-  }
-
-  const mosaCodes = mosaLocales.map(({ language }) => language);
-  const enabledLanguages = supportedLanguages.map((language) =>
-    getClosestLanguage(mosaCodes, language),
-  );
-
-  return mosaLocales.filter((locale) => enabledLanguages.includes(locale.language));
-};
+export const mosaLocales = locales.filter((locale) =>
+  MOSA_LANGUAGES.some(({ value }) => value === locale.language),
+);
 
 i18n.loadCoreLocale = async (language = i18n.resolvedLanguage) => {
   const resolvedLanguage = resolveLanguage(language);

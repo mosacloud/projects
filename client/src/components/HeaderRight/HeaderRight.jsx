@@ -7,7 +7,7 @@ import { Icon, LaGaufreV2, LanguagePicker, UserMenu } from '@gouvfr-lasuite/ui-k
 import { GearRounded } from '@gouvfr-lasuite/ui-kit/icons';
 import { LagaufreButton } from '../../ui/LaGaufreButton/LaGaufreButton.tsx';
 
-import { getClosestLanguage, getEnabledLocales } from '../../i18n';
+import { getClosestLanguage, mosaLocales } from '../../i18n';
 import AppSwitcher from '../AppSwitcher';
 
 import NotificationsStep from '../../steps/NotificationsStep';
@@ -27,7 +27,6 @@ const HeaderRight = React.memo(
     notifications,
     gaufre,
     appUrls,
-    supportedLanguages,
     onLanguageUpdate,
     onNotificationMarkAsRead,
     onSettingsClick,
@@ -51,18 +50,17 @@ const HeaderRight = React.memo(
 
     // Without "detect automatically", which stays in the user settings.
     const languages = useMemo(() => {
-      const locales = getEnabledLocales(supportedLanguages);
       const activeLanguage = getClosestLanguage(
-        locales.map((locale) => locale.language),
+        mosaLocales.map((locale) => locale.language),
         i18n.resolvedLanguage,
       );
 
-      return locales.map((locale) => ({
+      return mosaLocales.map((locale) => ({
         label: locale.name,
         value: locale.language,
         isChecked: locale.language === activeLanguage,
       }));
-    }, [supportedLanguages, i18n.resolvedLanguage]);
+    }, [i18n.resolvedLanguage]);
 
     return (
       <>
@@ -102,14 +100,12 @@ const HeaderRight = React.memo(
               logout={onLogout}
               withMobileView={false}
               actions={
-                languages.length > 1 ? (
-                  <LanguagePicker
-                    languages={languages}
-                    onChange={onLanguageUpdate}
-                    size="small"
-                    compact
-                  />
-                ) : undefined
+                <LanguagePicker
+                  languages={languages}
+                  onChange={onLanguageUpdate}
+                  size="small"
+                  compact
+                />
               }
             />
           </>
@@ -134,7 +130,6 @@ HeaderRight.propTypes = {
   currentUser: PropTypes.object.isRequired, // eslint-disable-line react/forbid-prop-types
   notifications: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   appUrls: PropTypes.objectOf(PropTypes.string),
-  supportedLanguages: PropTypes.arrayOf(PropTypes.string),
   gaufre: PropTypes.shape({
     variant: PropTypes.oneOf(['dinum', 'anct']).isRequired,
     apiUrl: PropTypes.string.isRequired,
@@ -150,7 +145,6 @@ HeaderRight.propTypes = {
 HeaderRight.defaultProps = {
   gaufre: undefined,
   appUrls: undefined,
-  supportedLanguages: undefined,
 };
 
 export default HeaderRight;

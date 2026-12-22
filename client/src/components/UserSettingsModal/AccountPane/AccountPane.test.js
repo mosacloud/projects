@@ -106,10 +106,4 @@ describe('AccountPane language select', () => {
 
     expect(select.dataset.default).toBe('en-US');
   });
-
-  test('respects the languages the instance restricts to', async () => {
-    const select = await renderAccountPane({ supportedLanguages: ['en-US', 'nl-NL'] });
-
-    expect(select.dataset.options).toBe('auto,en-US,nl-NL');
-  });
 });

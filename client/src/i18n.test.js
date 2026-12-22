@@ -1,4 +1,4 @@
-import i18n, { getClosestLanguage, getEnabledLocales } from './i18n';
+import i18n, { getClosestLanguage } from './i18n';
 
 const OFFERED = ['en-US', 'fr-FR', 'nl-NL'];
 
@@ -23,37 +23,6 @@ describe('getClosestLanguage', () => {
 
   test('finds nothing when no language is offered', () => {
     expect(getClosestLanguage([], 'en-US')).toBeUndefined();
-  });
-});
-
-describe('getEnabledLocales', () => {
-  const codes = (supportedLanguages) =>
-    getEnabledLocales(supportedLanguages).map(({ language }) => language);
-
-  test('offers all three languages when nothing is configured', () => {
-    expect(codes(undefined)).toEqual(['en-US', 'fr-FR', 'nl-NL']);
-  });
-
-  test.each([
-    [
-      ['en', 'nl'],
-      ['en-US', 'nl-NL'],
-    ],
-    [
-      ['en-GB', 'nl-NL'],
-      ['en-US', 'nl-NL'],
-    ],
-    [
-      ['fr-CA', 'en-US'],
-      ['en-US', 'fr-FR'],
-    ],
-    [['nl-nl'], ['nl-NL']],
-  ])('enables %p as %p', (supportedLanguages, expected) => {
-    expect(codes(supportedLanguages)).toEqual(expected);
-  });
-
-  test('ignores languages that are not offered', () => {
-    expect(codes(['de-DE', 'fr-FR'])).toEqual(['fr-FR']);
   });
 });
 

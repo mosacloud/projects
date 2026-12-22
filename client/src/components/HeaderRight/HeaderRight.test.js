@@ -189,14 +189,7 @@ describe('HeaderRight user menu', () => {
         .filter((b) => b.dataset.checked === 'true')
         .map((b) => b.textContent);
 
-    test('offers only the supported languages, with the active one checked', async () => {
-      await renderHeaderRight({ currentUser: user, supportedLanguages: ['en-US', 'nl'] });
-
-      expect(languageButtons().map((b) => b.textContent)).toEqual(['English', 'Nederlands']);
-      expect(checked()).toEqual(['English']);
-    });
-
-    test('offers the Mosa languages when the config does not restrict them', async () => {
+    test('offers the Mosa languages, with the active one checked', async () => {
       await renderHeaderRight({ currentUser: user });
 
       expect(languageButtons().map((b) => b.textContent)).toEqual([
@@ -204,33 +197,12 @@ describe('HeaderRight user menu', () => {
         'Français',
         'Nederlands',
       ]);
+      expect(checked()).toEqual(['English']);
     });
-
-    test('leaves out a supported language that is not a Mosa language', async () => {
-      await renderHeaderRight({
-        currentUser: user,
-        supportedLanguages: ['en-US', 'nl-NL', 'es-ES'],
-      });
-
-      expect(languageButtons().map((b) => b.textContent)).toEqual(['English', 'Nederlands']);
-    });
-
-    test.each([[['de-DE']], [['en-US']]])(
-      'shows no language picker when %p leaves nothing to choose from',
-      async (supportedLanguages) => {
-        await renderHeaderRight({ currentUser: user, supportedLanguages });
-
-        expect(container.querySelector('[data-testid="languages"]')).toBeNull();
-      },
-    );
 
     test('hands the chosen language to onLanguageUpdate', async () => {
       const onLanguageUpdate = jest.fn();
-      await renderHeaderRight({
-        currentUser: user,
-        supportedLanguages: ['en-US', 'nl-NL'],
-        onLanguageUpdate,
-      });
+      await renderHeaderRight({ currentUser: user, onLanguageUpdate });
 
       await click('Nederlands');
       expect(onLanguageUpdate).toHaveBeenCalledWith('nl-NL');

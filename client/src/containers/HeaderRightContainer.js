@@ -14,7 +14,6 @@ const mapStateToProps = (state) => {
     currentUser,
     notifications,
     gaufre: config.theme?.gaufre,
-    supportedLanguages: config.supportedLanguages,
     appUrls: config.appUrls,
   };
 };

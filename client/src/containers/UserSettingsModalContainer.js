@@ -20,7 +20,7 @@ const mapStateToProps = (state) => {
     fieldUpdateStatuses,
   } = selectors.selectCurrentUser(state);
 
-  const { defaultLanguage, supportedLanguages } = selectors.selectConfig(state);
+  const { defaultLanguage } = selectors.selectConfig(state);
 
   return {
     email,
@@ -35,7 +35,6 @@ const mapStateToProps = (state) => {
     notifySubscribedCardsByEmail,
     fieldUpdateStatuses,
     defaultLanguage,
-    supportedLanguages,
   };
 };
 

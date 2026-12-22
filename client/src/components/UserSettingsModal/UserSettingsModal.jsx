@@ -24,7 +24,6 @@ const UserSettingsModal = React.memo(
     notifySubscribedCardsByEmail,
     fieldUpdateStatuses,
     defaultLanguage,
-    supportedLanguages,
     onUpdate,
     onLanguageUpdate,
     onClose,
@@ -57,7 +56,6 @@ const UserSettingsModal = React.memo(
           notifySubscribedCardsByEmail={notifySubscribedCardsByEmail}
           fieldUpdateStatuses={fieldUpdateStatuses}
           defaultLanguage={defaultLanguage}
-          supportedLanguages={supportedLanguages}
           onUpdate={onUpdate}
           onLanguageUpdate={onLanguageUpdate}
         />
@@ -81,7 +79,6 @@ UserSettingsModal.propTypes = {
   notifySubscribedCardsByEmail: PropTypes.bool.isRequired,
   fieldUpdateStatuses: PropTypes.objectOf(PropTypes.string).isRequired,
   defaultLanguage: PropTypes.string,
-  supportedLanguages: PropTypes.arrayOf(PropTypes.string),
   onUpdate: PropTypes.func.isRequired,
   onLanguageUpdate: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
@@ -93,7 +90,6 @@ UserSettingsModal.defaultProps = {
   organization: undefined,
   language: undefined,
   defaultLanguage: undefined,
-  supportedLanguages: undefined,
 };
 
 export default UserSettingsModal;

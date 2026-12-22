@@ -5,7 +5,7 @@ import { Input, Select } from '@gouvfr-lasuite/cunningham-react';
 import { HorizontalSeparator } from '@gouvfr-lasuite/ui-kit';
 
 import { useTheme } from '../../../hooks/use-theme';
-import { getClosestLanguage, getEnabledLocales } from '../../../i18n';
+import { getClosestLanguage, mosaLocales } from '../../../i18n';
 import NotificationsSection from '../NotificationsSection';
 
 import styles from './AccountPane.module.scss';
@@ -23,18 +23,15 @@ const AccountPane = React.memo(
     notifySubscribedCardsByEmail,
     fieldUpdateStatuses,
     defaultLanguage,
-    supportedLanguages,
     onUpdate,
     onLanguageUpdate,
   }) => {
     const [t, i18n] = useTranslation();
     const { theme, setTheme, disableDarkMode } = useTheme();
 
-    const filteredLocales = getEnabledLocales(supportedLanguages);
-
     // A saved language that is no longer offered (e.g. de-DE) is not "detect automatically": show
     // the language that is actually in use.
-    const offeredLanguages = filteredLocales.map((locale) => locale.language);
+    const offeredLanguages = mosaLocales.map((locale) => locale.language);
     const selectedLanguage =
       getClosestLanguage(offeredLanguages, language || defaultLanguage) ||
       (language && getClosestLanguage(offeredLanguages, i18n.resolvedLanguage)) ||
@@ -112,7 +109,7 @@ const AccountPane = React.memo(
                 value: 'auto',
                 label: t('common.detectAutomatically'),
               },
-              ...filteredLocales.map((locale) => ({
+              ...mosaLocales.map((locale) => ({
                 value: locale.language,
                 label: locale.name,
               })),
@@ -142,7 +139,6 @@ AccountPane.propTypes = {
   notifySubscribedCardsByEmail: PropTypes.bool.isRequired,
   fieldUpdateStatuses: PropTypes.objectOf(PropTypes.string).isRequired,
   defaultLanguage: PropTypes.string,
-  supportedLanguages: PropTypes.arrayOf(PropTypes.string),
   onUpdate: PropTypes.func.isRequired,
   onLanguageUpdate: PropTypes.func.isRequired,
 };
@@ -152,7 +148,6 @@ AccountPane.defaultProps = {
   organization: undefined,
   language: undefined,
   defaultLanguage: undefined,
-  supportedLanguages: undefined,
 };
 
 export default AccountPane;
