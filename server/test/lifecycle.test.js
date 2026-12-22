@@ -9,6 +9,9 @@ before(function beforeCallback(done) {
 
   dotenv.config();
 
+  // The email tests assert links on this origin; CI has no .env to set it.
+  process.env.BASE_URL = process.env.BASE_URL || 'http://localhost:1337';
+
   sails.lift(rc('sails'), (error) => {
     if (error) {
       return done(error);
