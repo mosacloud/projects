@@ -200,6 +200,12 @@ describe('HeaderRight user menu', () => {
       expect(checked()).toEqual(['English']);
     });
 
+    test('checks the active language when it is not English', async () => {
+      await renderHeaderRight({ currentUser: user, language: 'nl-NL' });
+
+      expect(checked()).toEqual(['Nederlands']);
+    });
+
     test('hands the chosen language to onLanguageUpdate', async () => {
       const onLanguageUpdate = jest.fn();
       await renderHeaderRight({ currentUser: user, onLanguageUpdate });
