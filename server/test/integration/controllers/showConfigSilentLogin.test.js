@@ -5,7 +5,6 @@ const { expect } = require('chai');
 describe('show-config silent login', () => {
   const original = {};
   let authorizationParams;
-  let warnings;
 
   const fakeClient = (endSessionEndpoint) => ({
     authorizationUrl: (params) => {
@@ -33,20 +32,16 @@ describe('show-config silent login', () => {
     original.isActive = sails.hooks.oidc.isActive;
     original.getClient = sails.hooks.oidc.getClient;
     original.enabled = sails.config.custom.frontendSilentLoginEnabled;
-    original.warn = sails.log.warn;
   });
 
   beforeEach(() => {
     authorizationParams = undefined;
-    warnings = [];
-    sails.log.warn = (message) => warnings.push(message);
   });
 
   afterEach(() => {
     sails.hooks.oidc.isActive = original.isActive;
     sails.hooks.oidc.getClient = original.getClient;
     sails.config.custom.frontendSilentLoginEnabled = original.enabled;
-    sails.log.warn = original.warn;
   });
 
   it('is off by default', async () => {
@@ -68,16 +63,6 @@ describe('show-config silent login', () => {
 
     expect(oidc.isSilentLoginEnabled).to.equal(false);
     expect(oidc.endSessionUrl).to.equal(null);
-    expect(warnings.join('\n')).to.contain('FRONTEND_SILENT_LOGIN_ENABLED');
-  });
-
-  it('does not warn when the feature is off or fully supported', async () => {
-    useOidc({ silentLoginEnabled: false, endSessionEndpoint: undefined });
-    await getConfig();
-    useOidc({ silentLoginEnabled: true, endSessionEndpoint: 'https://idp.example/logout' });
-    await getConfig();
-
-    expect(warnings).to.deep.equal([]);
   });
 
   it('does not put prompt=none in the authorization url used by the sign-in button', async () => {
@@ -92,6 +77,63 @@ describe('show-config silent login', () => {
     sails.hooks.oidc.isActive = () => false;
 
     expect((await getConfig()).oidc).to.equal(null);
+  });
+});
+
+describe('oidc hook silent login warning', () => {
+  const openidClient = require('openid-client'); // eslint-disable-line global-require
+  const defineOidcHook = require('../../../api/hooks/oidc'); // eslint-disable-line global-require
+  const original = {};
+  let warnings;
+
+  const getClientOf = async ({ silentLoginEnabled, endSessionEndpoint }) => {
+    sails.config.custom.frontendSilentLoginEnabled = silentLoginEnabled;
+    openidClient.Issuer.discover = async () => ({
+      end_session_endpoint: endSessionEndpoint,
+      Client: class {},
+    });
+
+    // A new hook has its own client cache, so every call to getClient discovers the provider again.
+    const hook = defineOidcHook(sails);
+    await hook.getClient();
+    await hook.getClient();
+  };
+
+  before(() => {
+    original.discover = openidClient.Issuer.discover;
+    original.enabled = sails.config.custom.frontendSilentLoginEnabled;
+    original.issuer = sails.config.custom.oidcIssuer;
+    original.warn = sails.log.warn;
+  });
+
+  beforeEach(() => {
+    warnings = [];
+    sails.config.custom.oidcIssuer = 'https://idp.example';
+    sails.log.warn = (message) => warnings.push(message);
+  });
+
+  afterEach(() => {
+    openidClient.Issuer.discover = original.discover;
+    sails.config.custom.frontendSilentLoginEnabled = original.enabled;
+    sails.config.custom.oidcIssuer = original.issuer;
+    sails.log.warn = original.warn;
+  });
+
+  it('warns once, not on every call, when the provider has no end-session endpoint', async () => {
+    await getClientOf({ silentLoginEnabled: true, endSessionEndpoint: undefined });
+
+    expect(warnings).to.have.lengthOf(1);
+    expect(warnings[0]).to.contain('FRONTEND_SILENT_LOGIN_ENABLED');
+  });
+
+  it('does not warn when the feature is off or the provider supports it', async () => {
+    await getClientOf({ silentLoginEnabled: false, endSessionEndpoint: undefined });
+    await getClientOf({
+      silentLoginEnabled: true,
+      endSessionEndpoint: 'https://idp.example/logout',
+    });
+
+    expect(warnings).to.deep.equal([]);
   });
 });
 

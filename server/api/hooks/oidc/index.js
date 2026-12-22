@@ -44,6 +44,12 @@ module.exports = function defineOidcHook(sails) {
           metadata.id_token_signed_response_alg = sails.config.custom.oidcIdTokenSignedResponseAlg;
         }
 
+        if (sails.config.custom.frontendSilentLoginEnabled && !issuer.end_session_endpoint) {
+          sails.log.warn(
+            'FRONTEND_SILENT_LOGIN_ENABLED is ignored: the OIDC provider has no end-session endpoint',
+          );
+        }
+
         client = new issuer.Client(metadata);
         sails.log.info('OIDC client initialized successfully');
       }

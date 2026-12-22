@@ -36,12 +36,6 @@ module.exports = {
           })
         : null;
 
-      if (sails.config.custom.frontendSilentLoginEnabled && !endSessionUrl) {
-        sails.log.warn(
-          'FRONTEND_SILENT_LOGIN_ENABLED is ignored: the OIDC provider has no end-session endpoint',
-        );
-      }
-
       oidc = {
         endSessionUrl,
         authorizationUrl: oidcClient.authorizationUrl(authorizationUrlParams),
