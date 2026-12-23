@@ -87,6 +87,8 @@ const renderHeaderRight = async ({ themePrefix, language = 'en-US', ...props }) 
       }),
     );
   });
+
+  return i18n;
 };
 
 const findSwitcher = () => container.querySelector('button[aria-label="Switch app"]');
@@ -202,6 +204,17 @@ describe('HeaderRight user menu', () => {
 
     test('checks the active language when it is not English', async () => {
       await renderHeaderRight({ currentUser: user, language: 'nl-NL' });
+
+      expect(checked()).toEqual(['Nederlands']);
+    });
+
+    test('moves the checked language along when the active language changes', async () => {
+      const i18n = await renderHeaderRight({ currentUser: user });
+      expect(checked()).toEqual(['English']);
+
+      await act(async () => {
+        await i18n.changeLanguage('nl-NL');
+      });
 
       expect(checked()).toEqual(['Nederlands']);
     });
