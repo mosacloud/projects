@@ -1,3 +1,5 @@
+const { resolveEmailLanguage, getEmailTexts } = require('../../../utils/email-texts');
+
 const valuesValidator = (value) => {
   if (!_.isPlainObject(value)) {
     return false;
@@ -89,25 +91,36 @@ module.exports = {
     });
 
     if (sails.hooks.smtp.isActive()) {
-      const subject = `Nouveau tableau partagé : ${values.board.name}`;
-      const boardUrl = `${process.env.BASE_URL}/boards/${values.board.id}`;
-      const body =
-        `<p><strong>${inputs.actorUser.name} (${inputs.actorUser.email})</strong> vous a partagé le tableau suivant : ` +
-        `<strong>${values.board.name}</strong>.</p>`;
+      // The membership already exists; a failing email must not fail the request.
+      try {
+        const language = resolveEmailLanguage(
+          values.user.language,
+          sails.config.custom.defaultLanguage,
+        );
+        const texts = getEmailTexts(language);
+        const boardUrl = `${process.env.BASE_URL}/boards/${values.board.id}`;
 
-      const html = sails.helpers.utils.buildEmailHtml.with({
-        subject,
-        heading: 'Nouveau tableau partagé !',
-        body,
-        buttonUrl: boardUrl,
-        buttonLabel: 'Ouvrir le tableau',
-      });
+        const subject = texts.boardShared.subject({ board: values.board.name });
+        const content = {
+          heading: texts.boardShared.heading,
+          body: texts.boardShared.body({
+            actor: `<strong>${_.escape(inputs.actorUser.name)} (${_.escape(inputs.actorUser.email)})</strong>`,
+            board: `<strong>${_.escape(values.board.name)}</strong>`,
+          }),
+          buttonUrl: boardUrl,
+          buttonLabel: texts.boardShared.button,
+          language,
+        };
 
-      await sails.helpers.utils.sendEmail.with({
-        to: values.user.email,
-        subject,
-        html,
-      });
+        await sails.helpers.utils.sendEmail.with({
+          to: values.user.email,
+          subject,
+          html: sails.helpers.utils.buildEmailHtml.with({ ...content, subject }),
+          text: sails.helpers.utils.buildEmailText.with(content),
+        });
+      } catch (error) {
+        sails.log.error(`Failed to send board share email: ${error.stack || error}`);
+      }
     }
 
     return boardMembership;

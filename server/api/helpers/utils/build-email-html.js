@@ -1,3 +1,5 @@
+const { getEmailTexts } = require('../../../utils/email-texts');
+
 module.exports = {
   inputs: {
     subject: {
@@ -8,6 +10,8 @@ module.exports = {
       type: 'string',
       required: true,
     },
+    // The only HTML input: the caller escapes what it puts in it, and only `<p>`, `<strong>` and
+    // `<br>` survive in the plain-text version. Everything else is plain text.
     body: {
       type: 'string',
       required: true,
@@ -18,9 +22,13 @@ module.exports = {
     buttonLabel: {
       type: 'string',
     },
-    // Why the user gets this notification email, e.g. 'vous suivez cette carte':
+    // Why the user gets this notification email, as a full sentence in the email's language:
     // adds a footer with a link to their email notification settings.
     footerReason: {
+      type: 'string',
+    },
+    // Language of the fixed texts around the content (button, footer, html lang).
+    language: {
       type: 'string',
     },
   },
@@ -29,18 +37,20 @@ module.exports = {
 
   fn(inputs) {
     const baseUrl = process.env.BASE_URL || '';
-    const buttonLabel = inputs.buttonLabel || `Ouvrir ${sails.config.custom.serviceName}`;
+    const texts = getEmailTexts(inputs.language);
+    const buttonLabel = inputs.buttonLabel || texts.openApp(sails.config.custom.serviceName);
 
-    const logoUrl = `${baseUrl}/logo-projets.png`;
-    const gouvLogoUrl = `${baseUrl}/logo-gouv.png`;
-    const anctLogoUrl = `${baseUrl}/logo-anct.png`;
+    const { emailLogoUrl, serviceName } = sails.config.custom;
+    const logoUrl = emailLogoUrl || `${baseUrl}/logo-mosa.png`;
+    // The mosa.cloud logo and footer belong together; a custom logo is a different brand.
+    const logoAlt = emailLogoUrl ? serviceName : 'mosa.cloud';
 
     const buttonHtml = inputs.buttonUrl
       ? `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:32px auto 0;">
           <tr>
-            <td style="background-color:#3E5DE7;border-radius:4px;height:40px;">
-              <a href="${inputs.buttonUrl}" style="display:inline-block;height:40px;line-height:40px;padding:0 20px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:500;">
-                &#8599;&nbsp;&nbsp;${buttonLabel}
+            <td style="background-color:#0443F2;border-radius:4px;height:40px;">
+              <a href="${_.escape(inputs.buttonUrl)}" style="display:inline-block;height:40px;line-height:40px;padding:0 20px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:500;">
+                &#8599;&nbsp;&nbsp;${_.escape(buttonLabel)}
               </a>
             </td>
           </tr>
@@ -50,17 +60,26 @@ module.exports = {
     // `?modal=user-settings` makes the app open the profile modal.
     const footerReasonHtml = inputs.footerReason
       ? `<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:13px;line-height:1.5;color:#666666;">
-          Vous recevez cet e-mail car ${inputs.footerReason} dans ${sails.config.custom.serviceName}.<br />
-          <a href="${baseUrl}/?modal=user-settings" style="color:#3E5DE7;text-decoration:underline;">Gérer mes notifications par e-mail</a>
+          ${_.escape(inputs.footerReason)}<br />
+          <a href="${_.escape(baseUrl)}/?modal=user-settings" style="color:#0443F2;text-decoration:underline;">${texts.manageNotifications}</a>
         </p>`
       : '';
 
+    const footerHtml = emailLogoUrl
+      ? ''
+      : `<!-- Footer -->
+          <tr>
+            <td align="center" style="padding:24px 32px;">
+              <a href="https://mosa.cloud" style="font-size:12px;color:#666666;text-decoration:underline;">mosa.cloud</a>
+            </td>
+          </tr>`;
+
     return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${texts.htmlLang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${inputs.subject}</title>
+  <title>${_.escape(inputs.subject)}</title>
   <style>
     @media only screen and (max-width: 620px) {
       .email-outer { padding: 16px 0 !important; }
@@ -70,7 +89,7 @@ module.exports = {
 </head>
 <body style="margin:0;padding:0;background-color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;">
   <!-- Preview text -->
-  <div style="display:none;max-height:0;overflow:hidden;">${inputs.subject}</div>
+  <div style="display:none;max-height:0;overflow:hidden;">${_.escape(inputs.subject)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f3f4f6;">
     <tr>
       <td align="center" class="email-outer" style="padding:32px 16px;">
@@ -86,12 +105,12 @@ module.exports = {
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" class="email-inner" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:8px;overflow:hidden;">
           <!-- Logo -->
           <tr>
-            <td align="center" style="padding:100px 32px 100px 32px;">
-              <a href="${baseUrl}" style="text-decoration:none;">
+            <td align="center" style="padding:40px 32px;">
+              <a href="${_.escape(baseUrl)}" style="text-decoration:none;">
                 <table role="presentation" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="vertical-align:middle;">
-                      <img src="${logoUrl}" alt="${sails.config.custom.serviceName}" height="40" style="display:block;border:0;height:48px;width:auto;" />
+                      <img src="${_.escape(logoUrl)}" alt="${_.escape(logoAlt)}" height="48" style="display:block;border:0;height:48px;width:auto;" />
                     </td>
                   </tr>
                 </table>
@@ -103,14 +122,14 @@ module.exports = {
             <td style="padding:0 32px 24px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td style="height:48px;padding:0 16px;background-color:#e8edff;border-radius:4px;border:1px solid #C8D3FF;">
+                  <td style="height:48px;padding:0 16px;background-color:#e7edfe;border-radius:4px;border:1px solid #b8c9fc;">
                     <table role="presentation" cellpadding="0" cellspacing="0">
                       <tr>
                         <td style="vertical-align:middle;padding-right:8px;">
-                          <span style="font-size:16px;color:#000091;">&#9432;</span>
+                          <span style="font-size:16px;color:#0443F2;">&#9432;</span>
                         </td>
                         <td style="vertical-align:middle;">
-                          <span style="font-size:14px;color:#000091;font-weight:500;">${inputs.heading}</span>
+                          <span style="font-size:14px;color:#0443F2;font-weight:500;">${_.escape(inputs.heading)}</span>
                         </td>
                       </tr>
                     </table>
@@ -135,30 +154,7 @@ module.exports = {
               <hr style="border:none;border-top:1px solid #e5e7eb;margin:0;" />
             </td>
           </tr>
-          <!-- Footer logos -->
-          <tr>
-            <td style="padding:40px 32px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="vertical-align:middle;width:50%;">
-                    <table role="presentation" cellpadding="0" cellspacing="0">
-                      <tr>
-                        <td style="vertical-align:middle;padding-right:16px;">
-                          <img src="${gouvLogoUrl}" alt="République Française" height="48" style="display:block;border:0;height:48px;width:auto;" />
-                        </td>
-                        <td style="vertical-align:middle;">
-                          <img src="${anctLogoUrl}" alt="ANCT" height="48" style="display:block;border:0;height:48px;width:auto;" />
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td style="vertical-align:middle;text-align:right;">
-                    <a href="https://docs.suite.anct.gouv.fr/docs/b77fef2d-ee20-4f3b-b795-e8210849331c/" style="display:block;font-size:12px;color:#666666;text-decoration:underline;">Politique de confidentialité</a>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
+          ${footerHtml}
         </table>
       </td>
     </tr>

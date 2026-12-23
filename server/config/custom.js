@@ -14,6 +14,7 @@ const z = require('zod');
 
 const defaultTheme = require('./default-theme.json');
 const { parseAppUrls } = require('../utils/app-urls');
+const { parseEmailLogoUrl } = require('../utils/email-logo');
 
 const parsedBasedUrl = new URL(process.env.BASE_URL || 'http://localhost:3000');
 
@@ -163,6 +164,11 @@ module.exports.custom = {
   appUrls: parseAppUrls(process.env, (envKey) =>
     // eslint-disable-next-line no-console
     console.warn(`${envKey} is ignored: it is not a valid http(s) URL`),
+  ),
+
+  emailLogoUrl: parseEmailLogoUrl(process.env, (message) =>
+    // eslint-disable-next-line no-console
+    console.warn(message),
   ),
 
   // When set, enables org mode: users are auto-assigned as manager of the project matching

@@ -116,6 +116,8 @@ Optional; see [Nodemailer SMTP docs](https://nodemailer.com/smtp/). Notification
 | `SMTP_FROM`                    | –       | `From` header used on outgoing emails (e.g. `"Demo Demo" <demo@demo.demo>`).               |
 | `SMTP_TLS_REJECT_UNAUTHORIZED` | `true`  | Set to `false` to accept self-signed/unauthorized TLS certificates on the SMTP connection. |
 
+Notification emails are written in English, French or Dutch, following the language the recipient chose in their account settings. Without one (or with a language that has no email texts), `DEFAULT_LANGUAGE` is used, and English if that is not set either.
+
 ### Webhooks, optional
 
 | Variable   | Description                                                                                                                                                                                              |
@@ -129,6 +131,7 @@ A default deployment already ships white-label, with a neutral look and no extra
 | Variable | What it does |
 | --- | --- |
 | `SERVICE_NAME` | Renames the service across the browser tab title, meta description, and outgoing emails. Defaults to "Projets". Doesn't rename on-disk assets like `client/public/manifest.json`'s app name, which stays static. |
+| `EMAIL_LOGO_IMG` | Absolute `https` URL of the logo at the top of notification emails: a PNG or JPG, as email clients often do not show SVG or plain `http` images (a warning is logged for those). Anything that is not an `http(s)` URL is ignored with a warning. Defaults to the built-in Mosa logo. With a custom logo the `mosa.cloud` link in the footer is not shown. |
 | `THEME` | A JSON blob for branding. Relevant fields: |
 
 - `theme.colors` — a map of Cunningham CSS custom-property names to override values, e.g. `THEME='{"colors":{"--c--globals--colors--brand-500":"#123456"}}'`. See [`client/src/assets/styles/cunningham-tokens.css`](./client/src/assets/styles/cunningham-tokens.css) for the full list of available names (colors live under `--c--globals--colors--*` and `--c--contextuals--*`).

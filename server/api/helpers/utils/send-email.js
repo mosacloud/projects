@@ -14,6 +14,9 @@ module.exports = {
       type: 'string',
       required: true,
     },
+    text: {
+      type: 'string',
+    },
   },
 
   async fn(inputs) {
