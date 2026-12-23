@@ -13,79 +13,76 @@ const Projects = React.memo(({ currentUser, items, canAdd, onAdd }) => {
   const [t] = useTranslation();
 
   return (
-    <>
-      <div className={styles.wrapper}>
-        {items.length > 0 ? (
-          <>
-            <h1 className={styles.title}>
-              {t('common.welcomeBack', {
-                userName: currentUser.name,
+    <div className={styles.wrapper}>
+      {items.length > 0 ? (
+        <>
+          <h1 className={styles.title}>
+            {t('common.welcomeBack', {
+              userName: currentUser.name,
+            })}
+          </h1>
+          <div className={styles.choice}>
+            <Select
+              label={t('action.selectProject')}
+              options={items.map((item) => {
+                return {
+                  value: item.id,
+                  label: `${item.name}${
+                    item.notificationsTotal > 0
+                      ? // Unfortunately the select cannot a accept elements for now, so having the fallback version (maybe not useful if notifications panel in the header?)
+                        ` (${item.notificationsTotal})`
+                      : // <>
+                        //   {' '}
+                        //   <span className={styles.notification}>{item.notificationsTotal}</span>
+                        // </>
+                        ''
+                  }`,
+                };
               })}
-            </h1>
-            <div className={styles.choice}>
-              <Select
-                label={t('action.selectProject')}
-                options={items.map((item) => {
-                  return {
-                    value: item.id,
-                    label: `${item.name}${
-                      item.notificationsTotal > 0
-                        ? // Unfortunately the select cannot a accept elements for now, so having the fallback version (maybe not useful if notifications panel in the header?)
-                          ` (${item.notificationsTotal})`
-                        : // <>
-                          //   {' '}
-                          //   <span className={styles.notification}>{item.notificationsTotal}</span>
-                          // </>
-                          ''
-                    }`,
-                  };
-                })}
-                defaultValue={undefined}
-                clearable={false}
-                onChange={(event) => {
-                  const selectedItem = items.find((item) => {
-                    return item.id === event.target.value;
-                  });
+              defaultValue={undefined}
+              clearable={false}
+              onChange={(event) => {
+                const selectedItem = items.find((item) => {
+                  return item.id === event.target.value;
+                });
 
-                  if (selectedItem) {
-                    const to = selectedItem.firstBoardId
-                      ? Paths.BOARDS.replace(':id', selectedItem.firstBoardId)
-                      : Paths.PROJECTS.replace(':id', selectedItem.id);
+                if (selectedItem) {
+                  const to = selectedItem.firstBoardId
+                    ? Paths.BOARDS.replace(':id', selectedItem.firstBoardId)
+                    : Paths.PROJECTS.replace(':id', selectedItem.id);
 
-                    store.dispatch(push(to));
-                  }
-                }}
-              />
-              {canAdd && (
-                <>
-                  {t('common.or')} <Button onClick={onAdd}>{t('action.createProject')}</Button>
-                </>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <h1 className={styles.title}>
-              {t('common.setupReady', {
-                userName: currentUser.name,
-              })}
-            </h1>
-            {/* A new user should always have this right */}
+                  store.dispatch(push(to));
+                }
+              }}
+            />
             {canAdd && (
-              <div className={styles.firstProjectToCreate}>
-                <Trans i18nKey="common.startByCreatingProject">
-                  {'you can now '}
-                  <Button onClick={onAdd} style={{ display: 'inline-block' }}>
-                    create project
-                  </Button>
-                </Trans>
-              </div>
+              <>
+                {t('common.or')} <Button onClick={onAdd}>{t('action.createProject')}</Button>
+              </>
             )}
-          </>
-        )}
-      </div>
-      <div className={styles.backgroundWrapper} />
-    </>
+          </div>
+        </>
+      ) : (
+        <>
+          <h1 className={styles.title}>
+            {t('common.setupReady', {
+              userName: currentUser.name,
+            })}
+          </h1>
+          {/* A new user should always have this right */}
+          {canAdd && (
+            <div className={styles.firstProjectToCreate}>
+              <Trans i18nKey="common.startByCreatingProject">
+                {'you can now '}
+                <Button onClick={onAdd} style={{ display: 'inline-block' }}>
+                  create project
+                </Button>
+              </Trans>
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 });
 
