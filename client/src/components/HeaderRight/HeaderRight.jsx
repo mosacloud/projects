@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import PropTypes from 'prop-types';
 import { Button } from '@gouvfr-lasuite/cunningham-react';
-import { DropdownMenu, Icon, LaGaufreV2 } from '@gouvfr-lasuite/ui-kit';
+import { Icon, LaGaufreV2, LanguagePicker, UserMenu } from '@gouvfr-lasuite/ui-kit';
+// eslint-disable-next-line import/no-unresolved -- subpath export
+import { GearRounded } from '@gouvfr-lasuite/ui-kit/icons';
 import { LagaufreButton } from '../../ui/LaGaufreButton/LaGaufreButton.tsx';
 
+import { getClosestLanguage, mosaLocales } from '../../i18n';
 import AppSwitcher from '../AppSwitcher';
 
 import NotificationsStep from '../../steps/NotificationsStep';
@@ -24,15 +27,40 @@ const HeaderRight = React.memo(
     notifications,
     gaufre,
     appUrls,
+    onLanguageUpdate,
     onNotificationMarkAsRead,
     onSettingsClick,
     onLogin,
     onLogout,
   }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const NotificationsPopover = usePopup(NotificationsStep);
+
+    // UserMenu expects the La Suite user shape, Planka calls these fields name/avatarUrl.
+    const menuUser = useMemo(
+      () =>
+        currentUser && {
+          full_name: currentUser.name?.trim() || undefined,
+          email: currentUser.email,
+          picture: currentUser.avatarUrl,
+        },
+      [currentUser],
+    );
+
+    // Without "detect automatically", which stays in the user settings.
+    const languages = useMemo(() => {
+      const activeLanguage = getClosestLanguage(
+        mosaLocales.map((locale) => locale.language),
+        i18n.resolvedLanguage,
+      );
+
+      return mosaLocales.map((locale) => ({
+        label: locale.name,
+        value: locale.language,
+        isChecked: locale.language === activeLanguage,
+      }));
+    }, [i18n.resolvedLanguage]);
 
     return (
       <>
@@ -58,46 +86,28 @@ const HeaderRight = React.memo(
               />
             </NotificationsPopover>
 
+            <Button
+              variant="tertiary"
+              icon={<GearRounded />}
+              aria-label={t('common.settings')}
+              onClick={() => onSettingsClick()}
+            />
+
             {!isGovTheme && <AppSwitcher appUrls={appUrls} />}
 
-            <DropdownMenu
-              options={[
-                {
-                  label: t('common.settings', {
-                    context: 'title',
-                  }),
-                  icon: <Icon name="manage_accounts" type="outlined" />,
-                  callback: onSettingsClick,
-                },
-                {
-                  label: t('action.logOut_title'),
-                  icon: <Icon name="logout" type="outlined" />,
-                  callback: onLogout,
-                },
-              ]}
-              isOpen={isOpen}
-              onOpenChange={setIsOpen}
-            >
-              <Button
-                className={styles.onlySm}
-                variant="tertiary"
-                icon={<Icon name="person" type="outlined" />}
-                onClick={() => setIsOpen(!isOpen)}
-              />
-              <Button
-                className={styles.overSm}
-                variant="tertiary"
-                onClick={() => setIsOpen(!isOpen)}
-                icon={
-                  <span className="material-icons">
-                    {isOpen ? 'arrow_drop_up' : 'arrow_drop_down'}
-                  </span>
-                }
-                iconPosition="right"
-              >
-                {t('common.myAccount')}
-              </Button>
-            </DropdownMenu>
+            <UserMenu
+              user={menuUser}
+              logout={onLogout}
+              withMobileView={false}
+              actions={
+                <LanguagePicker
+                  languages={languages}
+                  onChange={onLanguageUpdate}
+                  size="small"
+                  compact
+                />
+              }
+            />
           </>
         ) : (
           <Button color="brand" variant="tertiary" onClick={onLogin}>
@@ -126,6 +136,7 @@ HeaderRight.propTypes = {
     widgetPath: PropTypes.string.isRequired,
   }),
   onSettingsClick: PropTypes.func.isRequired,
+  onLanguageUpdate: PropTypes.func.isRequired,
   onLogin: PropTypes.func.isRequired,
   onLogout: PropTypes.func.isRequired,
   onNotificationMarkAsRead: PropTypes.func.isRequired,

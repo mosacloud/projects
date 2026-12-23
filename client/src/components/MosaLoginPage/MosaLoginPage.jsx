@@ -10,15 +10,9 @@ import '@fontsource/poppins/700.css';
 import i18n, { resolveLanguage } from '../../i18n';
 import { AlertIcon, ArrowRight, ChevronDown, EuStars, GlobeIcon } from './MosaLoginPage.icons';
 import getLoginErrorKey from './get-login-error-key';
+import LANGUAGES from '../../constants/MosaLanguages';
 
 import './MosaLoginPage.scss';
-
-const LANGUAGES = [
-  { code: 'en', value: 'en-US', label: 'EN' },
-  { code: 'nl', value: 'nl-NL', label: 'NL' },
-  { code: 'fr', value: 'fr-FR', label: 'FR' },
-  { code: 'de', value: 'de-DE', label: 'DE' },
-];
 
 const ACCENT_DOTS = [
   { left: '64px', top: 'calc(50% - 160px)', size: 4, opacity: 0.5 },

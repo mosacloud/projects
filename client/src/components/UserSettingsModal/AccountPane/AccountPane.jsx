@@ -5,8 +5,7 @@ import { Input, Select } from '@gouvfr-lasuite/cunningham-react';
 import { HorizontalSeparator } from '@gouvfr-lasuite/ui-kit';
 
 import { useTheme } from '../../../hooks/use-theme';
-import { resolveLanguage } from '../../../i18n';
-import locales from '../../../locales';
+import { getClosestLanguage, mosaLocales } from '../../../i18n';
 import NotificationsSection from '../NotificationsSection';
 
 import styles from './AccountPane.module.scss';
@@ -24,20 +23,20 @@ const AccountPane = React.memo(
     notifySubscribedCardsByEmail,
     fieldUpdateStatuses,
     defaultLanguage,
-    supportedLanguages,
     onUpdate,
     onLanguageUpdate,
   }) => {
-    const [t] = useTranslation();
+    const [t, i18n] = useTranslation();
     const { theme, setTheme, disableDarkMode } = useTheme();
 
-    const enabledLanguages = supportedLanguages
-      ? supportedLanguages.map(resolveLanguage)
-      : undefined;
-
-    const filteredLocales = enabledLanguages
-      ? locales.filter((locale) => enabledLanguages.includes(locale.language))
-      : locales;
+    // A saved language that is no longer offered (e.g. de-DE) is not "detect automatically": show
+    // the language that is actually in use.
+    const offeredLanguages = mosaLocales.map((locale) => locale.language);
+    const selectedLanguage =
+      getClosestLanguage(offeredLanguages, language || defaultLanguage) ||
+      ((language || defaultLanguage) &&
+        getClosestLanguage(offeredLanguages, i18n.resolvedLanguage)) ||
+      'auto';
 
     const handleLanguageChange = useCallback(
       (localeValue) => {
@@ -111,12 +110,12 @@ const AccountPane = React.memo(
                 value: 'auto',
                 label: t('common.detectAutomatically'),
               },
-              ...filteredLocales.map((locale) => ({
+              ...mosaLocales.map((locale) => ({
                 value: locale.language,
                 label: locale.name,
               })),
             ]}
-            defaultValue={resolveLanguage(language || defaultLanguage) || 'auto'}
+            defaultValue={selectedLanguage}
             clearable={false}
             onChange={(event) => {
               handleLanguageChange(event.target.value);
@@ -141,7 +140,6 @@ AccountPane.propTypes = {
   notifySubscribedCardsByEmail: PropTypes.bool.isRequired,
   fieldUpdateStatuses: PropTypes.objectOf(PropTypes.string).isRequired,
   defaultLanguage: PropTypes.string,
-  supportedLanguages: PropTypes.arrayOf(PropTypes.string),
   onUpdate: PropTypes.func.isRequired,
   onLanguageUpdate: PropTypes.func.isRequired,
 };
@@ -151,7 +149,6 @@ AccountPane.defaultProps = {
   organization: undefined,
   language: undefined,
   defaultLanguage: undefined,
-  supportedLanguages: undefined,
 };
 
 export default AccountPane;

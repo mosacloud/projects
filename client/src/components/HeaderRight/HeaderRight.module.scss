@@ -19,16 +19,13 @@
   .notificationButton {
     position: relative;
   }
+}
 
-  .overSm {
-    @media (max-width: 575px) {
-      display: none !important;
-    }
-  }
+// Show the user menu in the system font, as most of the other Mosa apps do.
+:global(.user-menu__popover) {
+  font-family: sans-serif;
 
-  .onlySm {
-    @media (min-width: 576px) {
-      display: none !important;
-    }
+  :global(.c__button) {
+    font-family: inherit;
   }
 }

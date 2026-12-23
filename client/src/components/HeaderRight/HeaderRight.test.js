@@ -1,12 +1,41 @@
 jest.mock('@fontsource/poppins/600.css', () => ({}), { virtual: true });
 jest.mock('@fontsource/poppins/700.css', () => ({}), { virtual: true });
 
-// The rest of the header (notifications, account menu, La Gaufre) is not under test here
+// The ui-kit UserMenu itself is not under test: this stand-in shows what HeaderRight hands it,
+// so the user mapping and the logout callback can be checked.
 jest.mock('@gouvfr-lasuite/ui-kit', () => ({
-  DropdownMenu: ({ children }) => children, // eslint-disable-line react/prop-types
   Icon: () => null,
   LaGaufreV2: () => null,
+  /* eslint-disable react/prop-types */
+  LanguagePicker: ({ languages, onChange }) => (
+    <div data-testid="languages">
+      {languages.map((language) => (
+        <button
+          key={language.value}
+          type="button"
+          data-checked={language.isChecked}
+          onClick={() => onChange(language.value)}
+        >
+          {language.label}
+        </button>
+      ))}
+    </div>
+  ),
+  UserMenu: ({ user, settingsCTA, logout, actions }) => (
+    <div data-testid="user-menu" data-has-settings={String(!!settingsCTA)}>
+      <span data-testid="user-name">{user.full_name}</span>
+      <span data-testid="user-email">{user.email}</span>
+      <span data-testid="user-picture">{user.picture}</span>
+      <button type="button" onClick={logout}>
+        logout
+      </button>
+      {actions}
+    </div>
+  ),
+  /* eslint-enable react/prop-types */
 }));
+// Jest cannot resolve this subpath.
+jest.mock('@gouvfr-lasuite/ui-kit/icons', () => ({ GearRounded: () => null }), { virtual: true });
 jest.mock('../../ui/LaGaufreButton/LaGaufreButton.tsx', () => ({ LagaufreButton: () => null }));
 jest.mock('../../steps/NotificationsStep', () => () => null);
 jest.mock(
@@ -27,7 +56,7 @@ let act;
 
 // THEME_PREFIX is read when HeaderRight loads, so React, i18n and HeaderRight are loaded fresh
 // (together, so they share one React) for every theme.
-const renderHeaderRight = async ({ themePrefix, ...props }) => {
+const renderHeaderRight = async ({ themePrefix, language = 'en-US', ...props }) => {
   window.THEME_PREFIX = themePrefix;
   jest.resetModules();
 
@@ -39,7 +68,7 @@ const renderHeaderRight = async ({ themePrefix, ...props }) => {
   act = React.act;
   /* eslint-enable global-require */
 
-  await i18n.changeLanguage('en-US');
+  await i18n.changeLanguage(language);
 
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -52,11 +81,14 @@ const renderHeaderRight = async ({ themePrefix, ...props }) => {
         onSettingsClick: () => {},
         onLogin: () => {},
         onLogout: () => {},
+        onLanguageUpdate: () => {},
         onNotificationMarkAsRead: () => {},
         ...props,
       }),
     );
   });
+
+  return i18n;
 };
 
 const findSwitcher = () => container.querySelector('button[aria-label="Switch app"]');
@@ -96,4 +128,103 @@ describe('HeaderRight app switcher', () => {
       expect(findSwitcher()).toBeNull();
     },
   );
+});
+
+describe('HeaderRight user menu', () => {
+  const user = { id: '1', name: 'Ada Lovelace', email: 'ada@example.com', avatarUrl: '/ada.png' };
+  const text = (id) => container.querySelector(`[data-testid="${id}"]`).textContent;
+  const click = (label) =>
+    act(async () => {
+      [...container.querySelectorAll('button')].find((b) => b.textContent === label).click();
+    });
+
+  test('shows the signed-in user by name, email and avatar', async () => {
+    await renderHeaderRight({ currentUser: user });
+
+    expect(text('user-name')).toBe('Ada Lovelace');
+    expect(text('user-email')).toBe('ada@example.com');
+    expect(text('user-picture')).toBe('/ada.png');
+  });
+
+  test('passes no name when the user has none, so the menu shows the email', async () => {
+    await renderHeaderRight({ currentUser: { ...user, name: '  ', avatarUrl: null } });
+
+    expect(text('user-name')).toBe('');
+    expect(text('user-email')).toBe('ada@example.com');
+  });
+
+  test('opens the settings from the header button, not from the user menu', async () => {
+    const onSettingsClick = jest.fn();
+    await renderHeaderRight({ currentUser: user, onSettingsClick });
+
+    await act(async () => {
+      container.querySelector('button[aria-label="Settings"]').click();
+    });
+
+    // Without the click event, which must not end up in the Redux action.
+    expect(onSettingsClick).toHaveBeenCalledTimes(1);
+    expect(onSettingsClick).toHaveBeenCalledWith();
+    expect(container.querySelector('[data-testid="user-menu"]').dataset.hasSettings).toBe('false');
+  });
+
+  test('logs out through the menu', async () => {
+    const onLogout = jest.fn();
+    await renderHeaderRight({ currentUser: user, onLogout });
+
+    await click('logout');
+
+    expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  test('shows a login button instead of the menu when signed out', async () => {
+    await renderHeaderRight({ currentUser: null });
+
+    expect(container.querySelector('[data-testid="user-menu"]')).toBeNull();
+  });
+
+  describe('language', () => {
+    const languageButtons = () => [
+      ...container.querySelectorAll('[data-testid="languages"] button'),
+    ];
+    const checked = () =>
+      languageButtons()
+        .filter((b) => b.dataset.checked === 'true')
+        .map((b) => b.textContent);
+
+    test('offers the Mosa languages, with the active one checked', async () => {
+      await renderHeaderRight({ currentUser: user });
+
+      expect(languageButtons().map((b) => b.textContent)).toEqual([
+        'English',
+        'Français',
+        'Nederlands',
+      ]);
+      expect(checked()).toEqual(['English']);
+    });
+
+    test('checks the active language when it is not English', async () => {
+      await renderHeaderRight({ currentUser: user, language: 'nl-NL' });
+
+      expect(checked()).toEqual(['Nederlands']);
+    });
+
+    test('moves the checked language along when the active language changes', async () => {
+      const i18n = await renderHeaderRight({ currentUser: user });
+      expect(checked()).toEqual(['English']);
+
+      await act(async () => {
+        await i18n.changeLanguage('nl-NL');
+      });
+
+      expect(checked()).toEqual(['Nederlands']);
+    });
+
+    test('hands the chosen language to onLanguageUpdate', async () => {
+      const onLanguageUpdate = jest.fn();
+      await renderHeaderRight({ currentUser: user, onLanguageUpdate });
+
+      await click('Nederlands');
+      expect(onLanguageUpdate).toHaveBeenCalledWith('nl-NL');
+    });
+  });
 });

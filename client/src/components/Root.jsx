@@ -2,10 +2,10 @@ import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { Provider, useSelector } from 'react-redux';
 import { Route, Routes } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ModalProvider } from '@gouvfr-lasuite/cunningham-react';
 import { CunninghamProvider } from '@gouvfr-lasuite/ui-kit';
 import { ReduxRouter } from '../lib/redux-router';
-import i18n from '../i18n';
 
 import Paths from '../constants/Paths';
 import LoginWrapperContainer from '../containers/LoginWrapperContainer';
@@ -17,6 +17,8 @@ import '../assets/styles/reset.scss';
 import '../assets/styles/globals.scss';
 
 function ThemedApp({ children }) {
+  // Subscribes to language changes, so the ui-kit's own texts follow the language too.
+  const { i18n } = useTranslation();
   const { resolvedTheme, colorScheme } = useTheme();
   const colors = useSelector((state) => state.root?.config?.theme?.colors);
   const fontFamily = useSelector((state) => state.root?.config?.theme?.fontFamily);

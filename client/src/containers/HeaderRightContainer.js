@@ -22,9 +22,10 @@ const mapDispatchToProps = (dispatch) =>
   bindActionCreators(
     {
       onNotificationMarkAsRead: entryActions.deleteNotification,
+      onLanguageUpdate: entryActions.updateCurrentUserLanguage,
       onSettingsClick: entryActions.openUserSettingsModal,
       onLogin: entryActions.authenticateUsingOidc,
-      onLogout: entryActions.logout,
+      onLogout: () => entryActions.logout(),
     },
     dispatch,
   );
